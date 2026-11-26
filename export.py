@@ -53,5 +53,10 @@ dlr = x.parse('DLRs Stock'); bk = bk0
 meta = {'dealer': iso(dt(dlr['ALLOCATION DATE']).max()), 'booking': iso(dt(bk['Booking date']).max()), 'byd': iso(dt(s[s['type'].eq('BYD Stock')]['eta']).min())}  # date of the BYD stock rows
 data = {'meta': meta, 'q3': iso(top.iloc[2, 16]), 'r3': iso(top.iloc[2, 17]), 'maxEta': iso(sh['eta'].max()),
         'calc': calc, 'ship': ship, 'vin': vin, 'ss': ss, 'lc': lc, 'taxd': taxd}
-json.dump(data, open(out, 'w'), separators=(',', ':'), default=str)
+def clean(o):  # NaN is not valid JSON (browsers reject it) -> null
+    if isinstance(o, float) and o != o: return None
+    if isinstance(o, list): return [clean(i) for i in o]
+    if isinstance(o, dict): return {k: clean(i) for k, i in o.items()}
+    return o
+json.dump(clean(data), open(out, 'w'), separators=(',', ':'), default=str, allow_nan=False)
 print(meta, {k: len(v) for k, v in data.items() if isinstance(v, list)})
