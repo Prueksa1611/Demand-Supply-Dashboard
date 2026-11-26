@@ -26,9 +26,12 @@ ship = [[key(r.model, r.color), r.per, r.year, iso(r.eta), int(r.qty)] for r in 
 # VIN Lists -> counts by ETA / tax date, plus pending tax by model (Tax Payment Date = Pending)
 v = x.parse('VIN Lists', usecols='A:L')
 v.columns = ['org', 'sc', 'per', 'inv', 'vin', 'model', 'color', 'eta', 'tax', 'gr', 'crm', 'year']
-pend = v[v['tax'].astype(str).eq('Pending') & v['per'].astype(str).str.match(r'^Y2026-P(0[1-9]|1[0-2])$')].copy()  # only ordering periods Y2026-P01..P12
-pend['eta'] = dt(pend['eta'])
-tax = [[m, int(len(p)), iso(p.eta.min()), iso(p.eta.max()), int(p.eta.isna().sum())] for m, p in pend.groupby('model')]
+bk0 = x.parse('RawData Booking'); cut = dt(bk0['Booking date']).max() - pd.Timedelta(days=14)
+y = v[v['year'].astype(str).eq('Y2026')].copy(); y['td'] = dt(y['tax'])
+y = y[y['tax'].astype(str).eq('Pending') | (y['td'] >= cut)]
+y['t'] = ['Pending' if str(a) == 'Pending' else iso(b) for a, b in zip(y['tax'], y['td'])]
+y['color'] = y['color'].fillna('').astype(str).str.strip()
+taxd = [[m, c, t, int(len(p))] for (m, c, t), p in y.groupby(['model', 'color', 't'])]
 v['eta'], v['tax'] = dt(v['eta']), dt(v['tax'])
 v['k'] = [key(m, c) for m, c in zip(v.model, v.color)]
 g = v.groupby(['k', 'per', 'year', 'eta', 'tax'], dropna=False).size().reset_index(name='n')
@@ -37,7 +40,7 @@ vin = [[r.k, r.per, r.year, iso(r.eta), iso(r.tax), int(r.n)] for r in g.itertup
 # Summary shipment: CBU shipment plan (ETA), CKD production plan (production date), BYD stock
 s = x.parse('Summary shipment', usecols='A:I')
 s.columns = ['org', 'model', 'color', 'type', 'etd', 'prod', 'eta', 'qty', 'grid']
-ss = [[r.org, key(r.model, r.color), r.type, iso(r.grid), int(r.qty), r.model, r.color] for r in s.itertuples()]
+ss = [[r.org, key(r.model, r.color), r.type, iso(r.grid), int(r.qty), r.model, r.color, iso(r.eta)] for r in s.itertuples()]
 
 # Sales Contract -> Open LC rows (model, color, qty, CRM PO, period, status, Open LC70%/DLC100% date)
 sc = x.parse('Sales Contract')
@@ -46,9 +49,9 @@ lc = [[r[0], r[1], int(r[2]), r[3], r[4], r[5] if isinstance(r[5], str) else '',
       for r in sc.iloc[:, [6, 7, 8, 1, 5, 4, 3]].itertuples(index=False)]
 
 # Source dates
-dlr = x.parse('DLRs Stock'); bk = x.parse('RawData Booking')
+dlr = x.parse('DLRs Stock'); bk = bk0
 meta = {'dealer': iso(dt(dlr['ALLOCATION DATE']).max()), 'booking': iso(dt(bk['Booking date']).max()), 'byd': iso(dt(s[s['type'].eq('BYD Stock')]['eta']).min())}  # date of the BYD stock rows
 data = {'meta': meta, 'q3': iso(top.iloc[2, 16]), 'r3': iso(top.iloc[2, 17]), 'maxEta': iso(sh['eta'].max()),
-        'calc': calc, 'ship': ship, 'vin': vin, 'ss': ss, 'lc': lc, 'tax': tax}
+        'calc': calc, 'ship': ship, 'vin': vin, 'ss': ss, 'lc': lc, 'taxd': taxd}
 json.dump(data, open(out, 'w'), separators=(',', ':'), default=str)
 print(meta, {k: len(v) for k, v in data.items() if isinstance(v, list)})
