@@ -19,23 +19,26 @@ main{max-width:1500px;margin:auto;padding:0 28px 50px}h2{font-size:13px;letter-s
 select{background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:inherit}.row{display:flex;gap:14px;align-items:center;margin-bottom:8px}.opt{display:inline-flex;gap:6px}.opt button{font:inherit;padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:#13162e;color:var(--ink);cursor:pointer}.opt button.on{background:#4f46e5;border-color:#4f46e5}
 .tl{display:flex;gap:10px;overflow:auto;padding-bottom:8px}.tc{min-width:170px;background:#13162e;border:1px solid var(--line);border-radius:12px;padding:10px}.tc h4{margin:0;font-size:13px;color:#7ff0e0}.tc b{font-size:20px}.tc div{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;border-top:1px solid var(--line);padding:3px 0}.tc em{font-style:normal;font-weight:700}
 .wk td:first-child,.wk th:first-child{position:sticky;left:0;background:#171a36;z-index:1}.wk th{text-align:center}.wk td{text-align:center}
-.xb{position:absolute;top:14px;right:14px;font:12px "Segoe UI",Arial;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:#13162e;color:var(--ink);cursor:pointer}.panel{position:relative}.cal .today{outline:2px solid #fbbf24;outline-offset:-2px;background:#1d2145}.cal .today .n{color:#fbbf24;font-weight:700}.c4{background:rgba(34,197,94,.22);color:#86efac}.c5{background:rgba(96,165,250,.22);color:#93c5fd}.cal .chip[data-i]{cursor:pointer}#pop{position:fixed;inset:0;display:none;background:rgba(0,0,0,.55);align-items:center;justify-content:center;z-index:50}#pop.on{display:flex}#pop>div{background:#171a36;border:1px solid var(--line);border-radius:16px;padding:18px 24px;min-width:260px;line-height:1.8}</style></head><body>
+.hl{font-size:19px;font-weight:700;margin:6px 0 2px}.hl+.d{margin-bottom:12px}.xb{position:absolute;top:14px;right:14px;font:12px "Segoe UI",Arial;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:#13162e;color:var(--ink);cursor:pointer}.panel{position:relative}.cal .today{outline:2px solid #fbbf24;outline-offset:-2px;background:#1d2145}.cal .today .n{color:#fbbf24;font-weight:700}.c4{background:rgba(34,197,94,.22);color:#86efac}.c5{background:rgba(96,165,250,.22);color:#93c5fd}.cal .chip[data-i]{cursor:pointer}#pop{position:fixed;inset:0;display:none;background:rgba(0,0,0,.55);align-items:center;justify-content:center;z-index:50}#pop.on{display:flex}#pop>div{background:#171a36;border:1px solid var(--line);border-radius:16px;padding:18px 24px;min-width:260px;line-height:1.8}</style></head><body>
 <header><h1>DEMAND &amp; SUPPLY DASHBOARD</h1><div class="sub">REVER STOCK POSITION · SUPPLY POSITION · FULFILLMENT &amp; OPERATION · BYD SHIPMENT &amp; PRODUCTION PLAN</div><div class="upd" id="upd"></div></header>
 <nav><b class="on">DEMAND &amp; SUPPLY SUMMARY</b><b class="off">DEMAND &amp; SUPPLY PLANNING (being prepared)</b></nav>
 <div id="pop" onclick="this.classList.remove('on')"></div>
 <main>
-<h2>Stock Position</h2><div class="kpis" id="k1"></div>
-<div class="g2"><div class="panel"><h3>Stock position by Model: CBU</h3><div><canvas id="s1CBU"></canvas></div></div><div class="panel"><h3>Stock position by Model: CKD</h3><div><canvas id="s1CKD"></canvas></div></div></div>
+<h2>Stock Position</h2><p class="hl" id="hl1"></p><p class="d" id="hs1"></p><div class="kpis" id="k1"></div><div class="kpis" id="k1b"></div>
+<h3 style="margin:14px 0 8px">Shortage by model: booking vs Rever stock</h3>
+<div class="g2"><div class="panel"><h3 id="h1CBU"></h3><p class="d" id="d1CBU"></p><div><canvas id="s1CBU"></canvas></div></div><div class="panel"><h3 id="h1CKD"></h3><p class="d" id="d1CKD"></p><div><canvas id="s1CKD"></canvas></div></div></div>
 <div class="panel"><h3>SHORTAGE STOCK DETAILS</h3><div class="row"><label>Color <select id="c1"></select></label></div><div id="t1"></div></div>
 
 <h2>Supply Position</h2>
-<div class="panel"><h3>SUPPLY PLANNING</h3><p class="d">Supply planning to cover demand.</p><div id="t0"></div></div>
+<div class="panel"><h3>SUPPLY PLANNING</h3><p class="d">Supply planning to cover demand. ETA Dec. is a calculated schedule, not supplier-confirmed.</p><div id="t0"></div></div>
 <div class="panel"><h3>ORDER SUGGESTION to COVER DEMAND</h3>
 <div class="leg"><div><span class="chip c1">Suggest to order</span><br>Demand more than stock on hand and PO is still pending to be placed, so more vehicles can be ordered to cover demand.</div><div><span class="chip c2">Additional order</span><br>Demand more than stock on hand and all confirmed PO are already placed, so a new order must be confirmed.</div><div><span class="chip c3">Waiting Shipment</span><br>Demand more than stock on hand and still have pending receiving from PO issued. So, no need to order.</div></div>
 <div class="row"><label>Color <select id="c2"></select></label></div><div id="t2"></div></div>
 
-<h2>Fulfillment &amp; Operation Planning</h2>
+<h2>Fulfillment &amp; Operation Planning</h2><p class="hl" id="hl2"></p>
 <div class="g2"><div class="panel"><h3>Order Placement Progress</h3><div style="height:200px"><canvas id="d1"></canvas></div></div><div class="panel"><h3>PO Receiving Progress</h3><div style="height:200px"><canvas id="d2"></canvas></div></div></div>
+<p class="hl" id="hl3"></p>
+<div class="g2"><div class="panel"><h3>Pending to place PO by model</h3><p class="d" id="d4a"></p><div><canvas id="s4a"></canvas></div></div><div class="panel"><h3>Pending receiving by model: ETA coverage</h3><p class="d" id="d4b"></p><div><canvas id="s4b"></canvas></div></div></div>
 <div class="panel"><h3>Supply receiving progress</h3><div class="row"><label>Month <select id="rm"></select></label></div><div class="g2"><div><h3>CBU</h3><div id="rc1"></div></div><div><h3>CKD</h3><div id="rc2"></div></div></div></div>
 <div class="panel"><h3>PENDING OPEN LC</h3><div class="row"><label>Month <select id="lm"></select></label></div><div id="lcal" style="margin-bottom:12px"></div><div id="t3"></div></div>
 <div class="panel"><h3>PENDING TAX PAYMENT</h3><div class="row"><label>Color <select id="c3"></select></label></div><div id="t4"></div></div>
@@ -44,7 +47,8 @@ select{background:var(--pan);color:var(--ink);border:1px solid var(--line);borde
 <h2>BYD Shipment &amp; Production Plan</h2><div class="kpis" id="k4"></div>
 <div class="panel"><h3>CBU SHIPMENT PLAN</h3><div id="v4"></div></div>
 <div class="panel"><h3>Remaining BYD Stock 2026 by Model</h3><div><canvas id="s5"></canvas></div></div>
-<div class="panel"><h3>CKD PRODUCTION PLAN</h3><div class="tw" id="t5"></div></div>
+<p class="hl" id="hl5"></p>
+<div class="panel"><h3>Production plan by model</h3><p class="d" id="d5"></p><div><canvas id="s6"></canvas></div><p class="d" style="margin-top:10px"><b>Plan, not confirmed inbound.</b> Production plans are shown separately and should not be added to inbound with ETA or the December ETA schedule.</p><div class="tw" id="t5"></div></div>
 <div class="panel"><h3>CBU and CKD Shipment Plan</h3><div class="row"><label>Month <select id="mm"></select></label><span class="d" style="margin:0">Today is outlined. Green = Received, blue = CBU ETA, amber = CKD ETA, purple = BYD Est. Stock. Click a model to see colors.</span></div><div id="cal"></div></div>
 </main>
 <script>
@@ -88,10 +92,16 @@ const calendar=(id,ym,items)=>{const[y,m]=ym.split('-').map(Number);let h=['Sun'
 const agg=(rows,c,fmt)=>{const m={};rows.forEach(r=>{const k=r[0]+'|'+r[1];m[k]=(m[k]||0)+r[2]});return Object.entries(m).map(([k,q])=>{const[d,mod]=k.split('|');return{d,c,t:fmt(mod,q)}})};
 // header + stock position
 $('upd').textContent='Data update as of '+full(T);
-$('k1').innerHTML=kp([['REVER STOCK ON HAND',sum(G,'rev'),'as of '+full(T)],['DEALER STOCK',sum(G,'dl'),'allocated as of '+full(M.dealer)],['ACTIVE BOOKING',sum(G,'bk'),'as of '+full(M.booking)],['SHORTAGE STOCK',-sum(sh,'H'),sh.length+' models']]);
-['CBU','CKD'].forEach(o=>{const r=sh.filter(x=>x.o==o);bar('s1'+o,90+r.length*50,{type:'bar',data:{labels:r.map(x=>x.m),datasets:[{label:'REVER + Dealers Stock',data:r.map(x=>x.rev+x.dl),backgroundColor:'#6d7cff'},{label:'Active booking',data:r.map(x=>x.bk),backgroundColor:'#f5a524'},{label:'Shortage stock',data:r.map(x=>x.H),backgroundColor:'#ff5d7a'}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{grace:'12%'}},layout:{padding:{right:30}},plugins:{datalabels:dl({anchor:'end',align:'end'})}}})});
+const sr=G.filter(x=>x.rev<x.bk).sort((a,b)=>ord(a,b)||(a.rev-a.bk)-(b.rev-b.bk)),sg=x=>x.bk-x.rev,bkr=D.bkraw,tb=sum(G,'bk');
+$('hl1').textContent=n(sr.reduce((s,x)=>s+sg(x),0))+' booked units are not covered by Rever stock';$('hs1').textContent='Data as of '+full(T)+(bkr?' · '+bkr.nomodel+' without model':'');
+$('k1').innerHTML=kp([['REVER STOCK ON HAND',sum(G,'rev'),'as of '+full(T)],['DEALER STOCK',sum(G,'dl'),'as of '+full(M.dealer)+' · market context'],['ACTIVE BOOKING',tb,'as of '+full(M.booking)+(bkr?' · '+bkr.nomodel+' without model':'')],['SHORTAGE STOCK',sr.reduce((s,x)=>s+sg(x),0),sr.length+' models · booking > Rever stock']]);
+const big=r=>r.length?' · largest '+r[0].m+' ('+r[0].bk+' booked'+(r[0].rev?', '+r[0].rev+' in stock':', 0 in stock')+')':'';
+const k1b=['CBU','CKD'].map(o=>{const r=sr.filter(x=>x.o==o);return[o+' SHORTAGE',r.reduce((s,x)=>s+sg(x),0),r.length+' models'+big(r)]});
+if(bkr)k1b.push(['BOOKING UNITS TO RECONCILE',bkr.coded-tb,n(bkr.coded)+' model-coded raw bookings vs '+n(tb)+' in the planning file; '+bkr.nomodel+' bookings have no model']);
+$('k1b').innerHTML=kp(k1b);
+['CBU','CKD'].forEach(o=>{const r=sr.filter(x=>x.o==o);$('h1'+o).textContent=o+' · shortage '+n(r.reduce((s,x)=>s+sg(x),0))+' units';$('d1'+o).textContent=r.length+' models, sorted by shortage';bar('s1'+o,90+r.length*50,{type:'bar',data:{labels:r.map(x=>x.m),datasets:[{label:'REVER stock',data:r.map(x=>x.rev),backgroundColor:'#6d7cff'},{label:'Active booking',data:r.map(x=>x.bk),backgroundColor:'#f5a524'},{label:'Shortage',data:r.map(x=>x.rev-x.bk),backgroundColor:'#ff5d7a'}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{grace:'12%'}},layout:{padding:{right:30}},plugins:{datalabels:dl({anchor:'end',align:'end'})}}})});
 const hd=(c,a)=>['Model'].concat(c?['Color']:[],a),L=c=>c?2:1;
-const rt1=()=>{const c=$('c1').value,u=units(c).filter(x=>x.H<0).sort((a,b)=>ord(a,b)||a.H-b.H);$('t1').innerHTML=tbl(hd(c,['REVER Stock','Dealer Stock','Active Booking','Remaining Stock']),u.map(x=>[x.m].concat(c?[x.c]:[],[x.rev,x.dl,x.bk,x.H])),L(c))};csel('c1',rt1);rt1();
+const rt1=()=>{const c=$('c1').value,u=units(c).filter(x=>x.rev<x.bk).sort((a,b)=>ord(a,b)||(a.rev-a.bk)-(b.rev-b.bk));$('t1').innerHTML=tbl(hd(c,['REVER Stock','Active Booking','Shortage','Dealer Stock (market context)']),u.map(x=>[x.m].concat(c?[x.c]:[],[x.rev,x.bk,x.rev-x.bk,x.dl])),L(c))};csel('c1',rt1);rt1();
 // supply position
 $('t0').innerHTML=tbl(['Model','Shortage','Placed PO','Pending receiving','Incoming Nov.','ETA Dec.','Remaining BYD Stock 2026'],sh.map(x=>[x.m,x.H,x.po,x.O,x.Q,x.X,x.W]));
 const cl={'Suggest to order':'c1','Additional order':'c2','Waiting Shipment':'c3'};
@@ -102,11 +112,19 @@ const rt2=()=>{const c=$('c2').value,rows=[];units(c).filter(x=>x.H<0).sort((a,b
 const ctr=(t,s)=>({id:'ctr',afterDraw(c){const a=c.chartArea,x=c.ctx,cx=(a.left+a.right)/2,cy=(a.top+a.bottom)/2;x.save();x.textAlign='center';x.fillStyle='#e8eaf8';x.font='700 20px Segoe UI';x.fillText(t,cx,cy+2);x.font='11px Segoe UI';x.fillStyle='#8f96bb';x.fillText(s,cx,cy+17);x.restore()}});
 const dn=(id,t,s,a,b,l1,l2)=>bar(id,200,{type:'doughnut',data:{labels:[l1,l2],datasets:[{data:[a,b],backgroundColor:['#2dd4bf','#f5a524'],borderWidth:0}]},options:{maintainAspectRatio:false,cutout:'68%',plugins:{legend:{position:'right'},datalabels:dl({formatter:v=>Math.round(v/(a+b)*100)+'%'})}},plugins:[ctr(n(t),s)]});
 const cf=sum(G,'cf'),po=sum(G,'po'),O=sum(G,'O');dn('d1',cf,'Confirmed order 2026',po,cf-po,'Placed PO '+n(po),'Pending to place PO '+n(cf-po));dn('d2',po,'Placed PO',po-O,O,'Actual received '+n(po-O),'Pending receiving '+n(O));
+$('hl2').textContent=Math.round(po/cf*100)+'% of confirmed orders have a PO; '+Math.round((po-O)/po*100)+'% of PO units received';
+const pp=G.filter(x=>x.cf-x.po>0).sort((a,b)=>(b.cf-b.po)-(a.cf-a.po)),ppO=[...new Set(pp.map(x=>x.o))],nod=x=>Math.max(x.O-x.X,0),noDec=sum(G.map(x=>({v:nod(x)})),'v');
+$('hl3').textContent=n(cf-po)+' units still need a PO; '+n(noDec)+' PO units have no December ETA';
+$('d4a').textContent=(ppO.length==1?'All '+ppO[0]:ppO.join(' + '))+' · confirmed orders without a PO';
+bar('s4a',70+pp.length*34,{type:'bar',data:{labels:pp.map(x=>x.m),datasets:[{label:'Pending to place PO',data:pp.map(x=>x.cf-x.po),backgroundColor:'#f5a524'}]},options:{indexAxis:'y',maintainAspectRatio:false,layout:{padding:{right:36}},plugins:{legend:{display:false},datalabels:dl({anchor:'end',align:'end'})}}});
+const pr=G.filter(x=>x.O>0).sort((a,b)=>b.O-a.O),pt=pr.slice(0,10);
+$('d4b').textContent='Top '+pt.length+' of '+n(O)+' units · Dec ETA schedule is not supplier-confirmed';
+bar('s4b',100+pt.length*34,{type:'bar',data:{labels:pt.map(x=>x.m),datasets:[{label:'Calculated Dec ETA',data:pt.map(x=>Math.min(x.X,x.O)),backgroundColor:'#2dd4bf'},{label:'No Dec ETA',data:pt.map(nod),backgroundColor:'#ff5d7a'}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{stacked:true},y:{stacked:true}},layout:{padding:{right:10}},plugins:{legend:{position:'top'},datalabels:dl({})}}});
 const pm=new Set(G.filter(x=>x.O>0).map(x=>x.m)),pl=o=>P.plan.filter(r=>r[0]==o&&r[1]>=T&&r[1]<='2026-12-31'&&pm.has(r[2])).map(r=>[r[1],r[2],r[3]]);
 const rcal=()=>{calendar('rc1',$('rm').value,agg(pl('CBU'),'c1',(m,q)=>m+' '+n(q)));calendar('rc2',$('rm').value,agg(pl('CKD'),'c2',(m,q)=>m+' '+n(q)))};msel('rm',['2026-11','2026-12'],T.slice(0,7),rcal);rcal();
 const lc=P.lc.slice().sort((a,b)=>(a[7]||'9')<(b[7]||'9')?-1:1),lcm=[...new Set(lc.filter(r=>r[7]).map(r=>r[7].slice(0,7)))].sort();
 const lcal=()=>calendar('lcal',$('lm').value,agg(lc.filter(r=>r[7]).map(r=>[r[7],r[1],r[3]]),'c2',(m,q)=>m+' '+n(q)));msel('lm',lcm,T.slice(0,7),lcal);lcal();
-$('t3').innerHTML=tbl(['Origin','Model','Color','Qty.','CRM PO no.','Ordering Period','LC Status','Open LC date'],lc.map(r=>[r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7]?fd(r[7]):'Not set']),2);
+$('t3').innerHTML=tbl(['Origin','Model','Color','Qty.','CRM PO no.','Ordering Period','LC Status','Open LC date'],lc.map(r=>[r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7]?full(r[7]):'Not set']),2);
 const tcol=[...new Set(D.taxd.map(r=>r[1]))].sort(),tr3=()=>{const c=$('c3').value,m={};D.taxd.forEach(([mo,co,t,q])=>{if(!(t=='Pending'||t>=T)||(c&&c!='All colors'&&co!=c))return;const k=mo+'|'+(c?co:'')+'|'+t;m[k]=(m[k]||0)+q});
  const rows=Object.entries(m).map(([k,q])=>{const[mo,co,t]=k.split('|');return{o:og(mo),mo,co,t,q}}).sort((a,b)=>ord(a,b)||(a.mo<b.mo?-1:a.mo>b.mo?1:0)||(a.co<b.co?-1:a.co>b.co?1:0)||((a.t=='Pending')-(b.t=='Pending'))||(a.t<b.t?-1:1));
  $('t4').innerHTML=tbl(hd(c,['Qty.','Tax Payment date']),rows.map(r=>[r.mo].concat(c?[r.co]:[],[r.q,r.t=='Pending'?'Pending':full(r.t)])),L(c))};
@@ -121,6 +139,12 @@ const ckp=P.plan.filter(r=>r[0]=='CKD'),mons=[...new Set(ckp.map(r=>r[1].slice(0
 const wks=ym=>{const[y,m]=ym.split('-').map(Number),dim=new Date(y,m,0).getDate();return[1,2,3,4,5].filter(w=>(w-1)*7+1<=dim)};
 $('t5').innerHTML='<table class="wk"><tr><th rowspan="2" class="l">Model</th><th rowspan="2">BYD Stock</th>'+mons.map(m=>`<th colspan="${wks(m).length}">${ml(m)}</th>`).join('')+'<th rowspan="2">Total</th></tr><tr>'+mons.map(m=>wks(m).map(w=>`<th title="Days ${(w-1)*7+1}-${Math.min(w*7,31)}">WK${w}</th>`).join('')).join('')+'</tr>'
  +cm.map(m=>{const s=(ck.find(x=>x.m==m)||{S:0}).S,v=mons.map(ym=>wks(ym).map(w=>ckp.filter(r=>r[2]==m&&r[1].slice(0,7)==ym&&Math.ceil(+r[1].slice(8)/7)==w).reduce((a,r)=>a+r[3],0)));return `<tr><td class="l">${m}</td><td>${s?n(s):''}</td>${v.map(a=>a.map(q=>`<td>${q?n(q):''}</td>`).join('')).join('')}<td><b>${n(v.flat().reduce((a,b)=>a+b,0))}</b></td></tr>`}).join('')+'</table>';
+(()=>{const y1=T.slice(0,7),y2=(d=>iso(new Date(d.getFullYear(),d.getMonth()+1,1)).slice(0,7))(D0(T)),mn=ym=>D0(ym+'-01').toLocaleDateString('en-GB',{month:'short'}),pm2={};
+ ckp.forEach(r=>{const ym=r[1].slice(0,7);if(ym!=y1&&ym!=y2)return;const o=pm2[r[2]]=pm2[r[2]]||{m:r[2],a:0,b:0};if(ym==y1)o.a+=r[3];else o.b+=r[3]});
+ const pa=Object.values(pm2).sort((x,y)=>(y.a+y.b)-(x.a+x.b)),ta=sum(pa,'a'),tb2=sum(pa,'b'),top=pa.slice(0,10);
+ $('hl5').textContent='CKD production plan: '+n(ta)+' units in '+mn(y1)+', '+n(tb2)+' in '+mn(y2);
+ $('d5').textContent='CKD only · CBU has no production plan in the source · '+n(ta+tb2)+' CKD units planned '+mn(y1)+'–'+mn(y2)+(pa[0]?'; '+pa[0].m+' alone is '+n(pa[0].a+pa[0].b):'');
+ bar('s6',100+top.length*34,{type:'bar',data:{labels:top.map(x=>x.m),datasets:[{label:'Production plan '+mn(y1),data:top.map(x=>x.a),backgroundColor:'#6d7cff'},{label:'Production plan '+mn(y2),data:top.map(x=>x.b),backgroundColor:'#2dd4bf'}]},options:{indexAxis:'y',maintainAspectRatio:false,layout:{padding:{right:36}},plugins:{legend:{position:'top'},datalabels:dl({anchor:'end',align:'end'})}}})})();
 const all=[];for(let y=2026;y<=2027;y++)for(let m=1;m<=12;m++){const s=y+'-'+String(m).padStart(2,'0');if(s<='2027-04')all.push(s)}
 const kmap={};R.forEach(r=>kmap[(r.m+'|'+r.c).toLowerCase()]=r);const add7=d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+7);return iso(x)};
 const ev=[]; // [date, model, color, qty, kind]

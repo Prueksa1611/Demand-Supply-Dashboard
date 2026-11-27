@@ -51,7 +51,8 @@ lc = [[r[0], r[1], int(r[2]), r[3], r[4], r[5] if isinstance(r[5], str) else '',
 # Source dates
 dlr = x.parse('DLRs Stock'); bk = bk0
 meta = {'dealer': iso(dt(dlr['ALLOCATION DATE']).max()), 'booking': iso(dt(bk['Booking date']).max()), 'byd': iso(dt(s[s['type'].eq('BYD Stock')]['eta']).min())}  # date of the BYD stock rows
-data = {'meta': meta, 'q3': iso(top.iloc[2, 16]), 'r3': iso(top.iloc[2, 17]), 'maxEta': iso(sh['eta'].max()),
+bkraw = {'total': int(len(bk)), 'coded': int(bk['Model'].notna().sum()), 'nomodel': int(bk['Model'].isna().sum())}  # raw booking rows
+data = {'meta': meta, 'bkraw': bkraw, 'q3': iso(top.iloc[2, 16]), 'r3': iso(top.iloc[2, 17]), 'maxEta': iso(sh['eta'].max()),
         'calc': calc, 'ship': ship, 'vin': vin, 'ss': ss, 'lc': lc, 'taxd': taxd}
 def clean(o):  # NaN is not valid JSON (browsers reject it) -> null
     if isinstance(o, float) and o != o: return None
