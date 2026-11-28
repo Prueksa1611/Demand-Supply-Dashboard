@@ -89,7 +89,7 @@ const P={today,R:RR,meta:D.meta,
  lc:D.lc.filter(r=>r[5]=='Pending'||(r[6]&&r[6]>=today)).map(r=>[og(r[0]),r[0],r[1],r[2],r[3],r[4],r[5]||'(blank)',r[6]])};
 globalThis.DS={P};
 const $=id=>document.getElementById(id),n=v=>Math.round(v).toLocaleString('en-US'),T=P.today,R=P.R;
-Chart.defaults.color='#000000';Chart.defaults.borderColor='#bdbdbd';Chart.defaults.plugins.datalabels.color='#000000';Chart.defaults.plugins.datalabels.font={weight:'bold'};Chart.register(ChartDataLabels);
+Chart.register(ChartDataLabels);Chart.defaults.color='#000000';Chart.defaults.borderColor='#bdbdbd';Chart.defaults.plugins.datalabels.color='#000000';Chart.defaults.plugins.datalabels.font={weight:'bold'};
 const dl=o=>({color:'#000000',font:{size:11,weight:600},formatter:v=>v?n(v):'',...o}),col=i=>`hsl(${(i*47)%360} 70% 62%)`;
 const sum=(a,k)=>a.reduce((s,x)=>s+x[k],0),ord=(a,b)=>a.o==b.o?0:a.o=='CBU'?-1:1,D0=d=>new Date(d+'T00:00:00');
 const fd=d=>D0(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),full=d=>D0(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),ml=ym=>D0(ym+'-01').toLocaleDateString('en-GB',{month:'short',year:'2-digit'}).replace(' ','-');
