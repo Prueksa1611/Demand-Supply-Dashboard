@@ -107,7 +107,7 @@ const P={today,R:RR,meta:D.meta,
 globalThis.DS={P};
 const $=id=>document.getElementById(id),n=v=>Math.round(v).toLocaleString('en-US'),T=P.today,R=P.R;
 Chart.register(ChartDataLabels);Chart.defaults.color='#000000';Chart.defaults.borderColor='#bdbdbd';Chart.defaults.plugins.datalabels.color='#000000';Chart.defaults.plugins.datalabels.font={weight:'bold'};
-const toggleColors=el=>{const box=el.nextElementSibling;if(box)box.style.display=box.style.display==='block'?'none':'block'};
+globalThis.toggleColors=function(el){const box=el&&el.nextElementSibling;if(box){const open=box.style.display==='block';box.style.display=open?'none':'block';}};
 const dl=o=>({color:'#000000',font:{size:11,weight:600},formatter:v=>v?n(v):'',...o}),col=i=>`hsl(${(i*47)%360} 70% 62%)`;
 const sum=(a,k)=>a.reduce((s,x)=>s+x[k],0),ord=(a,b)=>a.o==b.o?0:a.o=='CBU'?-1:1,D0=d=>new Date(d+'T00:00:00');
 const fd=d=>D0(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),full=d=>D0(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),ml=ym=>D0(ym+'-01').toLocaleDateString('en-GB',{month:'short',year:'2-digit'}).replace(' ','-');
