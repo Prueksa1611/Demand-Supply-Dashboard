@@ -30,7 +30,7 @@ body{font-family:"Segoe UI",Arial,sans-serif}.d{color:#555}
 .roll-day{border:1px solid #ccc;border-radius:6px;padding:8px;min-height:100px}
 .roll-day strong{display:block;border-bottom:1px solid #ddd;padding-bottom:5px;margin-bottom:5px}
 .roll-event{font-size:12px;padding:3px;margin:3px 0;border-radius:4px}
-.receiving-week{display:grid;grid-template-columns:repeat(7,minmax(95px,1fr));gap:6px;overflow:auto}.receiving-day{border:1px solid #ccc;border-radius:6px;min-height:105px;padding:7px;color:#111;background:#fff}.receiving-day h4{margin:0 0 6px;border-bottom:1px solid #ddd;padding-bottom:4px;color:#111}.receiving-item{margin:3px 0;padding:4px;border-radius:4px;background:#e7e7e7;color:#111;font-size:12px}.receiving-item.cbu{background:#dceaf5;color:#111}.receiving-item.ckd{background:#e5e5e5;color:#111}.tax-split{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.tax-split{grid-template-columns:1fr}}
+.receiving-week{display:grid;grid-template-columns:repeat(7,minmax(95px,1fr));gap:6px;overflow:auto}.receiving-day{border:1px solid #ccc;border-radius:6px;min-height:105px;padding:7px;color:#111;background:#fff}.receiving-day h4{margin:0 0 6px;border-bottom:1px solid #ddd;padding-bottom:4px;color:#111}.receiving-item{margin:3px 0;padding:4px;border-radius:4px;background:#e7e7e7;color:#111;font-size:12px}.receiving-item.cbu{background:#dceaf5;color:#111}.receiving-item.ckd{background:#e5e5e5;color:#111}.receiving-item summary{cursor:pointer;font-weight:600;color:#000}.receiving-item details{cursor:pointer}.tax-split{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.tax-split{grid-template-columns:1fr}}
 .cbu-event{background:#dceaf5;color:#163d59}.ckd-event{background:#e5e5e5;color:#333}
 @media(max-width:900px){.roll-grid{grid-template-columns:repeat(2,minmax(120px,1fr))}}
 </style></head><body>
@@ -53,18 +53,15 @@ body{font-family:"Segoe UI",Arial,sans-serif}.d{color:#555}
 <div class="g2"><div class="panel"><h3>Order Placement Progress</h3><div style="height:200px"><canvas id="d1"></canvas></div></div><div class="panel"><h3>PO Units Receiving Progress</h3><div style="height:200px"><canvas id="d2"></canvas></div></div></div>
 <p class="hl" id="hl3"></p>
 <div class="g2"><div class="panel"><h3>Pending to place PO by model</h3><p class="d" id="d4a"></p><div><canvas id="s4a"></canvas></div></div><div class="panel"><h3>Pending receiving by model: ETA coverage</h3><p class="d" id="d4b"></p><div><canvas id="s4b"></canvas></div></div></div>
-<div class="panel"><h3>Supply receiving progress</h3><div class="roll-controls"><button id="rprev">← Previous 7 days</button><button id="rnext">Next 7 days →</button><span id="rrange" class="d"></span></div><div class="g2"><div><h3>CBU</h3><div id="rc1"></div></div><div><h3>CKD</h3><div id="rc2"></div></div></div></div>
+<div class="panel"><h3>Supply receiving progress</h3><div class="roll-controls"><button id="rprev">← Previous 7 days</button><button id="rnext">Next 7 days →</button><span id="rrange" class="d"></span></div><div><section><h3>CBU</h3><div id="rc1"></div></section><section style="margin-top:18px"><h3>CKD</h3><div id="rc2"></div></section></div></div>
 <div class="panel"><h3>PENDING OPEN LC</h3><div class="row"><label>Month <select id="lm"></select></label></div><div id="lcal" style="margin-bottom:12px"></div><div id="t3"></div></div>
 <div class="panel"><h3>PENDING TAX PAYMENT</h3><div class="tax-split"><div><h3>CBU</h3><div class="row"><label>Color <select id="taxcbu"></select></label></div><div id="taxcbutable"></div></div><div><h3>CKD</h3><div class="row"><label>Color <select id="taxckd"></select></label></div><div id="taxckdtable"></div></div></div></div>
-<div class="panel"><h3>DEMAND &amp; SUPPLY PLANNING</h3><div class="g2"><div><h3>CBU</h3><label>Color <select id="c6cbu"></select></label><div id="t6cbu"></div></div><div><h3>CKD</h3><label>Color <select id="c6ckd"></select></label><div id="t6ckd"></div></div></div></div>
+<div class="panel"><h3>DEMAND &amp; SUPPLY PLANNING</h3><div class="row"><label>Origin <select id="planOrigin"><option value="">All origins</option><option>CBU</option><option>CKD</option></select></label><label>Color <select id="planColor"></select></label></div><div id="t6"></div></div>
 
 <h2>BYD Shipment &amp; Production Plan</h2><div class="kpis" id="k4"></div>
 <div class="panel"><h3>CBU SHIPMENT PLAN</h3><div id="v4"></div></div>
 
-<p class="hl" id="hl5"></p>
-<div class="panel"><h3>Production plan by model</h3><p class="d" id="d5"></p><div><canvas id="s6"></canvas></div><p class="d short-note" style="margin-top:10px"><b>Plan, not confirmed inbound.</b> Production plans are shown separately and should not be added to inbound with ETA or the December ETA schedule.</p><div class="tw" id="t5"></div></div>
-<div class="panel"><h3>CBU and CKD Shipment Plan — Monthly calendar</h3><div class="row"><label>Month <select id="mm"></select></label></div><div id="cal"></div></div>
-<div class="panel"><h3>CBU and CKD Shipment Plan</h3><div class="roll-controls"><button id="prev7">← Previous 7 days</button><button id="next7">Next 7 days →</button><span id="range7" class="d"></span></div><div id="rollcal"></div></div>
+<div class="panel"><h3>CBU and CKD Shipment Plan — Monthly calendar</h3><div class="leg" id="shipmentLegend"><div><span class="chip c4">Received</span> Actual receiving / stock already received</div><div><span class="chip c5">CBU ETA</span> CBU planned shipment / receiving ETA</div><div><span class="chip c2">CKD Production Plan</span> CKD production plan (planned, not confirmed inbound)</div></div><div class="row"><label>Month <select id="mm"></select></label></div><div id="cal"></div></div>
 </main>
 <script>
 let D;
@@ -85,7 +82,7 @@ const RR=D.calc.map(([o,m,c,rev,dl,bk,cf,po])=>{const k=(m+'|'+c).toLowerCase(),
  return{o,m,c,rev,dl,F,bk,H:F-bk,cf,po,N,O,Q,X,S,T,U,W}});
 const om0={};RR.forEach(r=>om0[r.m.toLowerCase()]=r.o);const og=m=>om0[String(m).toLowerCase()]||'?';
 const P={today,R:RR,meta:D.meta,
- plan:D.ss.filter(r=>(r[2]=='CBU-Shipment plan'||r[2]=='Production Plan')&&r[3]).map(r=>[r[0],r[3],r[5],r[4]]),
+ plan:D.ss.filter(r=>(r[2]=='CBU-Shipment plan'||r[2]=='Production Plan')&&r[3]).map(r=>[r[0],r[3],r[5],r[4],r[6]]),
  lc:D.lc.filter(r=>r[5]=='Pending'||(r[6]&&r[6]>=today)).map(r=>[og(r[0]),r[0],r[1],r[2],r[3],r[4],r[5]||'(blank)',r[6]])};
 globalThis.DS={P};
 const $=id=>document.getElementById(id),n=v=>Math.round(v).toLocaleString('en-US'),T=P.today,R=P.R;
@@ -133,33 +130,22 @@ bar('s4a',70+pp.length*34,{type:'bar',data:{labels:pp.map(x=>x.m),datasets:[{lab
 const pr=G.filter(x=>x.O>0).sort((a,b)=>b.O-a.O),pt=pr.slice(0,10);
 $('d4b').textContent='Top '+pt.length+' of '+n(O)+' units · Dec ETA schedule is not supplier-confirmed';
 bar('s4b',100+pt.length*34,{type:'bar',data:{labels:pt.map(x=>x.m),datasets:[{label:'Calculated Dec ETA',data:pt.map(x=>Math.min(x.X,x.O)),backgroundColor:'#2dd4bf'},{label:'No Dec ETA',data:pt.map(nod),backgroundColor:'#ff5d7a'}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{stacked:true},y:{stacked:true}},layout:{padding:{right:10}},plugins:{legend:{position:'top'},datalabels:dl({})}}});
-const pm=new Set(G.filter(x=>x.O>0).map(x=>x.m)),pl=o=>P.plan.filter(r=>r[0]==o&&r[1]>=T&&r[1]<='2026-12-31'&&pm.has(r[2])).map(r=>[r[1],r[2],r[3]]);
-const receivingEvents=['CBU','CKD'].flatMap(o=>pl(o).map(r=>({date:r[0],model:r[1],qty:r[2],origin:o}))).sort((a,b)=>a.date.localeCompare(b.date));let receivingOffset=0;
-const receiveWeek=()=>{const start=new Date(T+'T12:00:00');start.setDate(start.getDate()+receivingOffset);const days=[];for(let i=0;i<7;i++){const d=new Date(start);d.setDate(d.getDate()+i);days.push(iso(d));}$('rrange').textContent=full(days[0])+' – '+full(days[6]);['CBU','CKD'].forEach(o=>{$('rc'+(o=='CBU'?'1':'2')).innerHTML='<div class="receiving-week">'+days.map(d=>'<div class="receiving-day"><h4>'+full(d)+'</h4>'+receivingEvents.filter(e=>e.date==d&&e.origin==o).map(e=>'<div class="receiving-item '+o.toLowerCase()+'">'+e.model+' · '+n(e.qty)+'</div>').join('')+'</div>').join('')+'</div>'});};$('rprev').onclick=()=>{receivingOffset-=7;receiveWeek()};$('rnext').onclick=()=>{receivingOffset+=7;receiveWeek()};receiveWeek();
+const pm=new Set(G.filter(x=>x.O>0).map(x=>x.m)),pl=o=>P.plan.filter(r=>r[0]==o&&r[1]>=T&&r[1]<='2026-12-31'&&pm.has(r[2])).map(r=>[r[1],r[2],r[3],r[4]]);
+const receivingEvents=(()=>{const m={};['CBU','CKD'].flatMap(o=>pl(o).map(r=>({date:r[0],model:r[1],qty:r[2],color:r[3],origin:o}))).forEach(e=>{const k=e.date+'|'+e.model+'|'+e.origin,x=m[k]=m[k]||{date:e.date,model:e.model,origin:e.origin,qty:0,colors:{}};x.qty+=e.qty;x.colors[e.color]=(x.colors[e.color]||0)+e.qty});return Object.values(m).map(x=>({...x,colorDetails:Object.entries(x.colors).sort().map(([c,q])=>c+' · '+n(q))})).sort((a,b)=>a.date.localeCompare(b.date))})();let receivingOffset=0;
+const receiveWeek=()=>{const start=new Date(T+'T12:00:00');start.setDate(start.getDate()+receivingOffset);const days=[];for(let i=0;i<7;i++){const d=new Date(start);d.setDate(d.getDate()+i);days.push(iso(d));}$('rrange').textContent=full(days[0])+' – '+full(days[6]);['CBU','CKD'].forEach(o=>{$('rc'+(o=='CBU'?'1':'2')).innerHTML='<div class="receiving-week">'+days.map(d=>'<div class="receiving-day"><h4>'+full(d)+'</h4>'+receivingEvents.filter(e=>e.date==d&&e.origin==o).map((e,i)=>'<details class="receiving-item '+o.toLowerCase()+'"><summary>'+e.model+' · '+n(e.qty)+'</summary><div style="margin-top:5px;color:#000">'+(e.colorDetails||[]).join('<br>')+'</div></details>').join('')+'</div>').join('')+'</div>'});};$('rprev').onclick=()=>{receivingOffset-=7;receiveWeek()};$('rnext').onclick=()=>{receivingOffset+=7;receiveWeek()};receiveWeek();
 const lc=P.lc.slice().sort((a,b)=>(a[7]||'9')<(b[7]||'9')?-1:1),lcm=[...new Set(lc.filter(r=>r[7]).map(r=>r[7].slice(0,7)))].sort();
 const lcal=()=>calendar('lcal',$('lm').value,agg(lc.filter(r=>r[7]).map(r=>[r[7],r[1],r[3]]),'c2',(m,q)=>m+' '+n(q)));msel('lm',lcm,T.slice(0,7),lcal);lcal();
 $('t3').innerHTML=tbl(['Origin','Model','Color','Qty.','CRM PO no.','Ordering Period','LC Status','Open LC date'],lc.map(r=>[r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7]?full(r[7]):'Not set']),2);
 const taxColors=[...new Set(D.taxd.map(r=>r[1]))].sort(),taxRender=(o,id,sel)=>{const c=$(sel).value,m={};D.taxd.forEach(([mo,co,t,q])=>{if(og(mo)!=o||!(t=='Pending'||t>=T)||(c&&c!='All colors'&&co!=c))return;const k=mo+'|'+(c?co:'')+'|'+t;m[k]=(m[k]||0)+q});const rows=Object.entries(m).map(([k,q])=>{const[mo,co,t]=k.split('|');return{mo,co,t,q}}).sort((a,b)=>a.mo.localeCompare(b.mo)||a.co.localeCompare(b.co)||((a.t=='Pending')-(b.t=='Pending'))||(a.t<b.t?-1:1));$(id).innerHTML=tbl(hd(c,['Qty.','Tax Payment date']),rows.map(r=>[r.mo].concat(c?[r.co]:[],[r.q,r.t=='Pending'?'Pending':full(r.t)])),L(c));};
 ['CBU','CKD'].forEach(o=>{const id=o.toLowerCase(),sel='tax'+id;$(sel).innerHTML='<option value="">Hide colors (model level)</option><option>All colors</option>'+taxColors.map(c=>`<option>${c}</option>`).join('');$(sel).onchange=()=>taxRender(o,'tax'+id+'table',sel);taxRender(o,'tax'+id+'table',sel)});
-const planCols=['Model','REVER Stock','Dealer Stock','Active Booking','Shortage units','Confirmed order 2026','Placed PO','Actual received','Pending Receiving','Incoming Nov.','ETA Dec.'];
-const renderPlan=(o,id,sel)=>{const color=$(sel).value;const rows=G.filter(x=>x.o==o&&(!color||color=='All colors'||x.c==color)).sort((a,b)=>a.m.localeCompare(b.m)).map(x=>[x.m,x.rev,x.dl,x.bk,Math.max(x.bk-x.rev-x.dl,0),x.cf,x.po,x.po-x.O,x.O,x.Q,x.X]);$(id).innerHTML=tbl(planCols,rows)};
-const setupPlan=(o,id,sel)=>{$(sel).innerHTML='<option value="">Model level (hide colors)</option><option>All colors</option>'+colors.map(c=>`<option>${c}</option>`).join('');$(sel).onchange=()=>renderPlan(o,id,sel);renderPlan(o,id,sel)};
-setupPlan('CBU','t6cbu','c6cbu');setupPlan('CKD','t6ckd','c6ckd');
+const planCols=['Origin','Model','REVER Stock','Dealer Stock','Active Booking','Shortage units','Confirmed order 2026','Placed PO','Actual received','Pending Receiving','Incoming Nov.','ETA Dec.'];
+const renderPlan=()=>{const origin=$('planOrigin').value,color=$('planColor').value;const rows=G.filter(x=>(!origin||x.o==origin)&&(!color||color=='All colors'||x.c==color)).sort((a,b)=>ord(a,b)||a.m.localeCompare(b.m)).map(x=>[x.o,x.m,x.rev,x.dl,x.bk,Math.max(x.bk-x.rev-x.dl,0),x.cf,x.po,x.po-x.O,x.O,x.Q,x.X]);$('t6').innerHTML=tbl(planCols,rows,2)};
+$('planColor').innerHTML='<option value="">All colors</option>'+colors.map(c=>`<option>${c}</option>`).join('');$('planOrigin').onchange=renderPlan;$('planColor').onchange=renderPlan;renderPlan();
 // BYD section
-const ck=G.filter(x=>x.o=='CKD');$('k4').innerHTML=kp([['PENDING RECEIVING from PO',sum(ck,'O'),''],['ESTIMATED BYD STOCK UNTIL END OF 2026',sum(ck,'W'),'Estimated balance after planned production and pending demand']]);
+const ck=G.filter(x=>x.o=='CKD');$('k4').innerHTML=kp([['PLACED PO',sum(ck,'po'),'Updated '+full(T)],['PENDING RECEIVING FROM PO',sum(ck,'O'),''],['ESTIMATED BYD STOCK UNTIL END OF 2026',sum(ck,'W'),'Calculated using existing stock, production plan and demand']]);
 const cb=P.plan.filter(r=>r[0]=='CBU'&&r[1]>=T&&r[1]<='2026-12-31'),dts=[...new Set(cb.map(r=>r[1]))].sort(),dm=[...new Set(cb.map(r=>r[2]))].sort();$('v4').innerHTML='<div class="tl">'+dts.map(d=>{const r=cb.filter(x=>x[1]==d),m={};r.forEach(x=>m[x[2]]=(m[x[2]]||0)+x[3]);return `<div class="tc"><h4>${fd(d)}</h4><b>${n(sum(r.map(x=>({q:x[3]})),'q'))}</b>${Object.entries(m).map(([k,q])=>`<div><span>${k}</span><em>${n(q)}</em></div>`).join('')}</div>`}).join('')+'</div>';
 const bm=G.filter(x=>x.W>0).sort((a,b)=>ord(a,b)||(b.cf-b.po)-(a.cf-a.po));
 bar('s5',70+bm.length*40,{type:'bar',data:{labels:bm.map(x=>x.m),datasets:[{label:'Pending to place PO',data:bm.map(x=>x.cf-x.po),backgroundColor:'#f5a524'},{label:'Remaining BYD Stock 2026',data:bm.map(x=>x.W),backgroundColor:'#2dd4bf'}]},options:{indexAxis:'y',maintainAspectRatio:false,layout:{padding:{right:36}},plugins:{legend:{position:'top'},datalabels:dl({anchor:'end',align:'end'})}}});
-const ckp=P.plan.filter(r=>r[0]=='CKD'),mons=[...new Set(ckp.map(r=>r[1].slice(0,7)))].sort(),cm=[...new Set([...ckp.map(r=>r[2]),...ck.filter(x=>x.S>0).map(x=>x.m)])].sort();
-const wks=ym=>{const[y,m]=ym.split('-').map(Number),dim=new Date(y,m,0).getDate();return[1,2,3,4,5].filter(w=>(w-1)*7+1<=dim)};
-$('t5').innerHTML='<table class="wk"><tr><th rowspan="2" class="l">Model</th><th rowspan="2">BYD Stock</th>'+mons.map(m=>`<th colspan="${wks(m).length}">${ml(m)}</th>`).join('')+'<th rowspan="2">Total</th></tr><tr>'+mons.map(m=>wks(m).map(w=>`<th title="Days ${(w-1)*7+1}-${Math.min(w*7,31)}">WK${w}</th>`).join('')).join('')+'</tr>'
- +cm.map(m=>{const s=(ck.find(x=>x.m==m)||{S:0}).S,v=mons.map(ym=>wks(ym).map(w=>ckp.filter(r=>r[2]==m&&r[1].slice(0,7)==ym&&Math.ceil(+r[1].slice(8)/7)==w).reduce((a,r)=>a+r[3],0)));return `<tr><td class="l">${m}</td><td>${s?n(s):''}</td>${v.map(a=>a.map(q=>`<td>${q?n(q):''}</td>`).join('')).join('')}<td><b>${n(v.flat().reduce((a,b)=>a+b,0))}</b></td></tr>`}).join('')+'</table>';
-(()=>{const y1=T.slice(0,7),y2=(d=>iso(new Date(d.getFullYear(),d.getMonth()+1,1)).slice(0,7))(D0(T)),mn=ym=>D0(ym+'-01').toLocaleDateString('en-GB',{month:'short'}),pm2={};
- ckp.forEach(r=>{const ym=r[1].slice(0,7);if(ym!=y1&&ym!=y2)return;const o=pm2[r[2]]=pm2[r[2]]||{m:r[2],a:0,b:0};if(ym==y1)o.a+=r[3];else o.b+=r[3]});
- const pa=Object.values(pm2).sort((x,y)=>(y.a+y.b)-(x.a+x.b)),ta=sum(pa,'a'),tb2=sum(pa,'b'),top=pa.slice(0,10);
- $('hl5').textContent='CKD production plan: '+n(ta)+' units in '+mn(y1)+', '+n(tb2)+' in '+mn(y2);
- $('d5').textContent='CKD only · CBU has no production plan in the source · '+n(ta+tb2)+' CKD units planned '+mn(y1)+'–'+mn(y2)+(pa[0]?'; '+pa[0].m+' alone is '+n(pa[0].a+pa[0].b):'');
- bar('s6',100+top.length*34,{type:'bar',data:{labels:top.map(x=>x.m),datasets:[{label:'Production plan '+mn(y1),data:top.map(x=>x.a),backgroundColor:'#6d7cff'},{label:'Production plan '+mn(y2),data:top.map(x=>x.b),backgroundColor:'#2dd4bf'}]},options:{indexAxis:'y',maintainAspectRatio:false,layout:{padding:{right:36}},plugins:{legend:{position:'top'},datalabels:dl({anchor:'end',align:'end'})}}})})();
 const all=[];for(let y=2026;y<=2027;y++)for(let m=1;m<=12;m++){const s=y+'-'+String(m).padStart(2,'0');if(s<='2027-04')all.push(s)}
 const kmap={};R.forEach(r=>kmap[(r.m+'|'+r.c).toLowerCase()]=r);const add7=d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+7);return iso(x)};
 const ev=[]; // [date, model, color, qty, kind]
@@ -167,16 +153,9 @@ D.vin.forEach(r=>{const k=kmap[r[0]];if(k&&r[2]=='Y2026'&&r[3]&&r[3]<=T)ev.push(
 D.ss.forEach(r=>{if(r[0]=='CBU'&&r[2]=='CBU-Shipment plan'&&r[7]&&r[7]>T)ev.push([r[7],r[5],r[6],r[4],'CBU'])});
 R.filter(r=>r.o=='CKD').forEach(r=>{let left=r.O;const k=(r.m+'|'+r.c).toLowerCase();
  D.ss.filter(x=>x[0]=='CKD'&&x[1]==k&&x[7]&&(x[2]=='Production Plan')).map(x=>[x[7],x[4]]).filter(x=>x[0]>T).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).forEach(([d,q])=>{const e=Math.min(q,Math.max(left,0));left-=e;if(e)ev.push([d,r.m,r.c,e,'CKD']);})});
-const kc={REC:['c4','Received'],CBU:['c5','CBU ETA'],CKD:['c2','CKD ETA']};
+const kc={REC:['c4','Received'],CBU:['c5','CBU ETA'],CKD:['c2','CKD Production Plan']};
 const mcal=()=>{const ym=$('mm').value,m={};ev.filter(e=>e[0].startsWith(ym)).forEach(e=>{const k=e[0]+'|'+e[1]+'|'+e[4],x=m[k]=m[k]||{d:e[0],mo:e[1],kd:e[4],q:0,det:{}};x.q+=e[3];x.det[e[2]]=(x.det[e[2]]||0)+e[3]});
  calendar('cal',ym,Object.values(m).map(x=>({d:x.d,c:kc[x.kd][0],t:`${x.mo} ${kc[x.kd][1]} ${n(x.q)} units`,det:Object.entries(x.det).sort().map(([c,q])=>c+' '+n(q)+' units')})))};msel('mm',all,T.slice(0,7),mcal);mcal();
- let offset7=0;const dateISO=d=>iso(d),base7=new Date(T+'T12:00:00');
- const render7=()=>{const start=new Date(base7);start.setDate(start.getDate()+offset7);const days=[];
-  for(let i=0;i<7;i++){const d=new Date(start);d.setDate(d.getDate()+i);days.push(dateISO(d))}
-  $('range7').textContent=fd(days[0])+' – '+fd(days[6]);
-  $('rollcal').innerHTML='<div class="roll-grid">'+days.map(d=>{const evs=ev.filter(e=>e[0]==d);return '<div class="roll-day'+(d==T?' today':'')+'"><strong>'+full(d)+'</strong>'+evs.map(e=>'<div class="roll-event '+(e[4]=='CBU'?'cbu-event':e[4]=='CKD'?'ckd-event':'')+'">'+e[1]+' · '+(e[4]=='REC'?'Received':e[4]=='CBU'?'CBU ETA':'CKD ETA')+' · '+n(e[3])+'</div>').join('')+'</div>'}).join('')+'</div>';
- };
- $('prev7').onclick=()=>{offset7-=7;render7()};$('next7').onclick=()=>{offset7+=7;render7()};render7();
 globalThis.DS.ev=ev;
 
 const exp=p=>html2canvas(p,{backgroundColor:'#171a36',scale:2,ignoreElements:e=>e.classList&&e.classList.contains('xb'),onclone:d=>{d.querySelectorAll('.tw').forEach(e=>{e.style.maxHeight='none';e.style.overflow='visible'});d.querySelectorAll('.tl').forEach(e=>{e.style.flexWrap='wrap';e.style.overflow='visible'})}}).then(c=>{const a=document.createElement('a');a.download=((p.querySelector('h3')||{}).textContent||'chart').trim().replace(/[^\w]+/g,'_')+'.png';a.href=c.toDataURL('image/png');a.click()});
