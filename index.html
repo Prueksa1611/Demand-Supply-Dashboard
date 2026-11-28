@@ -30,6 +30,7 @@ body{font-family:"Segoe UI",Arial,sans-serif}.d{color:#555}
 .roll-day{border:1px solid #ccc;border-radius:6px;padding:8px;min-height:100px}
 .roll-day strong{display:block;border-bottom:1px solid #ddd;padding-bottom:5px;margin-bottom:5px}
 .roll-event{font-size:12px;padding:3px;margin:3px 0;border-radius:4px}
+.receiving-week{display:grid;grid-template-columns:repeat(7,minmax(95px,1fr));gap:6px;overflow:auto}.receiving-day{border:1px solid #ccc;border-radius:6px;min-height:105px;padding:7px;color:#111;background:#fff}.receiving-day h4{margin:0 0 6px;border-bottom:1px solid #ddd;padding-bottom:4px;color:#111}.receiving-item{margin:3px 0;padding:4px;border-radius:4px;background:#e7e7e7;color:#111;font-size:12px}.receiving-item.cbu{background:#dceaf5;color:#111}.receiving-item.ckd{background:#e5e5e5;color:#111}.tax-split{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.tax-split{grid-template-columns:1fr}}
 .cbu-event{background:#dceaf5;color:#163d59}.ckd-event{background:#e5e5e5;color:#333}
 @media(max-width:900px){.roll-grid{grid-template-columns:repeat(2,minmax(120px,1fr))}}
 </style></head><body>
@@ -52,9 +53,9 @@ body{font-family:"Segoe UI",Arial,sans-serif}.d{color:#555}
 <div class="g2"><div class="panel"><h3>Order Placement Progress</h3><div style="height:200px"><canvas id="d1"></canvas></div></div><div class="panel"><h3>PO Units Receiving Progress</h3><div style="height:200px"><canvas id="d2"></canvas></div></div></div>
 <p class="hl" id="hl3"></p>
 <div class="g2"><div class="panel"><h3>Pending to place PO by model</h3><p class="d" id="d4a"></p><div><canvas id="s4a"></canvas></div></div><div class="panel"><h3>Pending receiving by model: ETA coverage</h3><p class="d" id="d4b"></p><div><canvas id="s4b"></canvas></div></div></div>
-<div class="panel"><h3>Supply receiving progress</h3><div class="row"><label>Month <select id="rm"></select></label></div><div class="g2"><div><h3>CBU</h3><div id="rc1"></div></div><div><h3>CKD</h3><div id="rc2"></div></div></div></div>
+<div class="panel"><h3>Supply receiving progress</h3><div class="roll-controls"><button id="rprev">← Previous 7 days</button><button id="rnext">Next 7 days →</button><span id="rrange" class="d"></span></div><div class="g2"><div><h3>CBU</h3><div id="rc1"></div></div><div><h3>CKD</h3><div id="rc2"></div></div></div></div>
 <div class="panel"><h3>PENDING OPEN LC</h3><div class="row"><label>Month <select id="lm"></select></label></div><div id="lcal" style="margin-bottom:12px"></div><div id="t3"></div></div>
-<div class="panel"><h3>PENDING TAX PAYMENT</h3><div class="row"><label>Color <select id="c3"></select></label></div><div id="t4"></div></div>
+<div class="panel"><h3>PENDING TAX PAYMENT</h3><div class="tax-split"><div><h3>CBU</h3><div class="row"><label>Color <select id="taxcbu"></select></label></div><div id="taxcbutable"></div></div><div><h3>CKD</h3><div class="row"><label>Color <select id="taxckd"></select></label></div><div id="taxckdtable"></div></div></div></div>
 <div class="panel"><h3>DEMAND &amp; SUPPLY PLANNING</h3><div class="g2"><div><h3>CBU</h3><label>Color <select id="c6cbu"></select></label><div id="t6cbu"></div></div><div><h3>CKD</h3><label>Color <select id="c6ckd"></select></label><div id="t6ckd"></div></div></div></div>
 
 <h2>BYD Shipment &amp; Production Plan</h2><div class="kpis" id="k4"></div>
@@ -87,13 +88,13 @@ const P={today,R:RR,meta:D.meta,
  lc:D.lc.filter(r=>r[5]=='Pending'||(r[6]&&r[6]>=today)).map(r=>[og(r[0]),r[0],r[1],r[2],r[3],r[4],r[5]||'(blank)',r[6]])};
 globalThis.DS={P};
 const $=id=>document.getElementById(id),n=v=>Math.round(v).toLocaleString('en-US'),T=P.today,R=P.R;
-Chart.defaults.color='#aab0d0';Chart.defaults.borderColor='#2a2f5c';Chart.register(ChartDataLabels);
-const dl=o=>({color:'#e8eaf8',font:{size:11,weight:600},formatter:v=>v?n(v):'',...o}),col=i=>`hsl(${(i*47)%360} 70% 62%)`;
+Chart.defaults.color='#111111';Chart.defaults.borderColor='#bdbdbd';Chart.register(ChartDataLabels);
+const dl=o=>({color:'#111111',font:{size:11,weight:600},formatter:v=>v?n(v):'',...o}),col=i=>`hsl(${(i*47)%360} 70% 62%)`;
 const sum=(a,k)=>a.reduce((s,x)=>s+x[k],0),ord=(a,b)=>a.o==b.o?0:a.o=='CBU'?-1:1,D0=d=>new Date(d+'T00:00:00');
 const fd=d=>D0(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),full=d=>D0(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),ml=ym=>D0(ym+'-01').toLocaleDateString('en-GB',{month:'short',year:'2-digit'}).replace(' ','-');
 const kp=a=>a.map(([l,v,s])=>`<div class="k"><span>${l}</span><b>${n(v)}<u>units</u></b><i>${s||''}</i></div>`).join('');
 const tbl=(h,r,L=1)=>`<div class="tw"><table><tr>${h.map((x,i)=>`<th class="${i<L?'l':''}">${x}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map((x,i)=>`<td class="${i<L?'l':''}${x<0?' neg':''}">${typeof x=='number'?n(x):x}</td>`).join('')}</tr>`).join('')}</table></div>`;
-const bar=(id,h,cfg)=>{$(id).parentNode.style.height=h+'px';return new Chart($(id),cfg)};
+const bar=(id,h,cfg)=>{const cv=$(id);if(!cv){console.error('Missing chart canvas:',id);return null;}if(cv.parentElement)cv.parentElement.style.height=h+'px';try{return new Chart(cv,cfg)}catch(err){console.error('Chart failed:',id,err);return null}};
 const grp=a=>{const g={};a.forEach(r=>{const k=r.o+'|'+r.m,x=g[k]=g[k]||{o:r.o,m:r.m,c:'',rev:0,dl:0,bk:0,H:0,cf:0,po:0,O:0,Q:0,X:0,S:0,T:0,U:0,W:0};for(const f in x)if(typeof x[f]=='number')x[f]+=r[f]});return Object.values(g)};
 const G=grp(R),sh=G.filter(x=>x.H<0).sort((a,b)=>ord(a,b)||a.H-b.H),M=P.meta;
 const colors=[...new Set(R.map(r=>r.c))].sort(),units=c=>c?R.filter(r=>c=='All colors'||r.c==c):G;
@@ -114,9 +115,9 @@ const big=r=>r.length?' · largest '+r[0].m+' ('+r[0].bk+' booked'+(r[0].rev?', 
 const hd=(c,a)=>['Model'].concat(c?['Color']:[],a),L=c=>c?2:1;
 const rt1=()=>{const c=$('c1').value,u=units(c).filter(x=>x.H<0).sort((a,b)=>ord(a,b)||(a.rev-a.bk)-(b.rev-b.bk));$('t1').innerHTML=tbl(hd(c,['REVER STOCK','DEALER STOCK','Active Booking','Shortage units']),u.map(x=>[x.m].concat(c?[x.c]:[],[x.rev,x.dl,x.bk,x.bk-x.rev-x.dl])),L(c))};csel('c1',rt1);rt1();
 // supply position
-$('t0').innerHTML=tbl(['Model','Shortage units','Placed PO','Pending receiving','Incoming Nov.','ETA Dec.'],sh.map(x=>[x.m,x.bk-x.rev-x.dl,x.po,x.O,x.Q,x.X]));
+$('t0').innerHTML=tbl(['Model','Shortage units','Placed PO','Pending receiving','Incoming Nov.','ETA Dec.'],G.filter(x=>x.bk-x.rev-x.dl>0).sort((a,b)=>ord(a,b)||(b.bk-b.rev-b.dl)-(a.bk-a.rev-a.dl)).map(x=>[x.m,x.bk-x.rev-x.dl,x.po,x.O,x.Q,x.X]));
 const cl={'Suggest to order':'c1','Additional order':'c2','Waiting Shipment':'c3'};
-const rt2=()=>{const c=$('c2').value,rows=[];units(c).filter(x=>x.H<0).sort((a,b)=>ord(a,b)||a.H-b.H).forEach(x=>{const s=x.bk-x.rev-x.dl,p=x.cf-x.po,b=[x.m].concat(c?[x.c]:[]),row=(st,am)=>rows.push(b.concat([x.H,p,x.O,`<span class="chip ${cl[st]}">${st}</span>`,am==null?'-':am]));
+const rt2=()=>{const c=$('c2').value,rows=[];units(c).filter(x=>x.bk-x.rev-x.dl>0).sort((a,b)=>ord(a,b)||(b.bk-b.rev-b.dl)-(a.bk-a.rev-a.dl)).forEach(x=>{const s=x.bk-x.rev-x.dl,p=x.cf-x.po,b=[x.m].concat(c?[x.c]:[]),row=(st,am)=>rows.push(b.concat([x.H,p,x.O,`<span class="chip ${cl[st]}">${st}</span>`,am==null?'-':am]));
  if(x.Q+x.X>=s)row('Waiting Shipment');else if(p>=s)row('Suggest to order',s);else if(p>0){row('Suggest to order',p);row('Additional order',s-p)}else row('Additional order',s)});
  $('t2').innerHTML=tbl(hd(c,['Remaining stock','Pending place PO','Pending receiving','Status','Suggest amount']),rows,L(c))};csel('c2',rt2);rt2();
 // fulfillment
@@ -132,20 +133,19 @@ const pr=G.filter(x=>x.O>0).sort((a,b)=>b.O-a.O),pt=pr.slice(0,10);
 $('d4b').textContent='Top '+pt.length+' of '+n(O)+' units · Dec ETA schedule is not supplier-confirmed';
 bar('s4b',100+pt.length*34,{type:'bar',data:{labels:pt.map(x=>x.m),datasets:[{label:'Calculated Dec ETA',data:pt.map(x=>Math.min(x.X,x.O)),backgroundColor:'#2dd4bf'},{label:'No Dec ETA',data:pt.map(nod),backgroundColor:'#ff5d7a'}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{stacked:true},y:{stacked:true}},layout:{padding:{right:10}},plugins:{legend:{position:'top'},datalabels:dl({})}}});
 const pm=new Set(G.filter(x=>x.O>0).map(x=>x.m)),pl=o=>P.plan.filter(r=>r[0]==o&&r[1]>=T&&r[1]<='2026-12-31'&&pm.has(r[2])).map(r=>[r[1],r[2],r[3]]);
-const rcal=()=>{calendar('rc1',$('rm').value,agg(pl('CBU'),'c1',(m,q)=>m+' '+n(q)));calendar('rc2',$('rm').value,agg(pl('CKD'),'c2',(m,q)=>m+' '+n(q)))};msel('rm',['2026-11','2026-12'],T.slice(0,7),rcal);rcal();
+const receivingEvents=['CBU','CKD'].flatMap(o=>pl(o).map(r=>({date:r[0],model:r[1],qty:r[2],origin:o}))).sort((a,b)=>a.date.localeCompare(b.date));let receivingOffset=0;
+const receiveWeek=()=>{const start=new Date(T+'T12:00:00');start.setDate(start.getDate()+receivingOffset);const days=[];for(let i=0;i<7;i++){const d=new Date(start);d.setDate(d.getDate()+i);days.push(iso(d));}$('rrange').textContent=full(days[0])+' – '+full(days[6]);['CBU','CKD'].forEach(o=>{$('rc'+(o=='CBU'?'1':'2')).innerHTML='<div class="receiving-week">'+days.map(d=>'<div class="receiving-day"><h4>'+full(d)+'</h4>'+receivingEvents.filter(e=>e.date==d&&e.origin==o).map(e=>'<div class="receiving-item '+o.toLowerCase()+'">'+e.model+' · '+n(e.qty)+'</div>').join('')+'</div>').join('')+'</div>'});};$('rprev').onclick=()=>{receivingOffset-=7;receiveWeek()};$('rnext').onclick=()=>{receivingOffset+=7;receiveWeek()};receiveWeek();
 const lc=P.lc.slice().sort((a,b)=>(a[7]||'9')<(b[7]||'9')?-1:1),lcm=[...new Set(lc.filter(r=>r[7]).map(r=>r[7].slice(0,7)))].sort();
 const lcal=()=>calendar('lcal',$('lm').value,agg(lc.filter(r=>r[7]).map(r=>[r[7],r[1],r[3]]),'c2',(m,q)=>m+' '+n(q)));msel('lm',lcm,T.slice(0,7),lcal);lcal();
 $('t3').innerHTML=tbl(['Origin','Model','Color','Qty.','CRM PO no.','Ordering Period','LC Status','Open LC date'],lc.map(r=>[r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7]?full(r[7]):'Not set']),2);
-const tcol=[...new Set(D.taxd.map(r=>r[1]))].sort(),tr3=()=>{const c=$('c3').value,m={};D.taxd.forEach(([mo,co,t,q])=>{if(!(t=='Pending'||t>=T)||(c&&c!='All colors'&&co!=c))return;const k=mo+'|'+(c?co:'')+'|'+t;m[k]=(m[k]||0)+q});
- const rows=Object.entries(m).map(([k,q])=>{const[mo,co,t]=k.split('|');return{o:og(mo),mo,co,t,q}}).sort((a,b)=>ord(a,b)||(a.mo<b.mo?-1:a.mo>b.mo?1:0)||(a.co<b.co?-1:a.co>b.co?1:0)||((a.t=='Pending')-(b.t=='Pending'))||(a.t<b.t?-1:1));
- $('t4').innerHTML=tbl(hd(c,['Qty.','Tax Payment date']),rows.map(r=>[r.mo].concat(c?[r.co]:[],[r.q,r.t=='Pending'?'Pending':full(r.t)])),L(c))};
-$('c3').innerHTML='<option value="">Hide colors (model level)</option><option>All colors</option>'+tcol.map(c=>`<option>${c}</option>`).join('');$('c3').onchange=tr3;tr3();
+const taxColors=[...new Set(D.taxd.map(r=>r[1]))].sort(),taxRender=(o,id,sel)=>{const c=$(sel).value,m={};D.taxd.forEach(([mo,co,t,q])=>{if(og(mo)!=o||!(t=='Pending'||t>=T)||(c&&c!='All colors'&&co!=c))return;const k=mo+'|'+(c?co:'')+'|'+t;m[k]=(m[k]||0)+q});const rows=Object.entries(m).map(([k,q])=>{const[mo,co,t]=k.split('|');return{mo,co,t,q}}).sort((a,b)=>a.mo.localeCompare(b.mo)||a.co.localeCompare(b.co)||((a.t=='Pending')-(b.t=='Pending'))||(a.t<b.t?-1:1));$(id).innerHTML=tbl(hd(c,['Qty.','Tax Payment date']),rows.map(r=>[r.mo].concat(c?[r.co]:[],[r.q,r.t=='Pending'?'Pending':full(r.t)])),L(c));};
+['CBU','CKD'].forEach(o=>{const id=o.toLowerCase(),sel='tax'+id;$(sel).innerHTML='<option value="">Hide colors (model level)</option><option>All colors</option>'+taxColors.map(c=>`<option>${c}</option>`).join('');$(sel).onchange=()=>taxRender(o,'tax'+id+'table',sel);taxRender(o,'tax'+id+'table',sel)});
 const planCols=['Model','REVER Stock','Dealer Stock','Active Booking','Shortage units','Confirmed order 2026','Placed PO','Actual received','Pending Receiving','Incoming Nov.','ETA Dec.'];
 const renderPlan=(o,id,sel)=>{const color=$(sel).value;const rows=G.filter(x=>x.o==o&&(!color||color=='All colors'||x.c==color)).sort((a,b)=>a.m.localeCompare(b.m)).map(x=>[x.m,x.rev,x.dl,x.bk,Math.max(x.bk-x.rev-x.dl,0),x.cf,x.po,x.po-x.O,x.O,x.Q,x.X]);$(id).innerHTML=tbl(planCols,rows)};
 const setupPlan=(o,id,sel)=>{$(sel).innerHTML='<option value="">Model level (hide colors)</option><option>All colors</option>'+colors.map(c=>`<option>${c}</option>`).join('');$(sel).onchange=()=>renderPlan(o,id,sel);renderPlan(o,id,sel)};
 setupPlan('CBU','t6cbu','c6cbu');setupPlan('CKD','t6ckd','c6ckd');
 // BYD section
-const ck=G.filter(x=>x.o=='CKD');$('k4').innerHTML=kp([['PENDING RECEIVING from PO',sum(ck,'O'),''],['REMAINING BYD STOCK 2026',sum(ck,'W'),'']]);
+const ck=G.filter(x=>x.o=='CKD');$('k4').innerHTML=kp([['PENDING RECEIVING from PO',sum(ck,'O'),''],['ESTIMATED BYD STOCK UNTIL END OF 2026',sum(ck,'W'),'Estimated balance after planned production and pending demand']]);
 const cb=P.plan.filter(r=>r[0]=='CBU'&&r[1]>=T&&r[1]<='2026-12-31'),dts=[...new Set(cb.map(r=>r[1]))].sort(),dm=[...new Set(cb.map(r=>r[2]))].sort();$('v4').innerHTML='<div class="tl">'+dts.map(d=>{const r=cb.filter(x=>x[1]==d),m={};r.forEach(x=>m[x[2]]=(m[x[2]]||0)+x[3]);return `<div class="tc"><h4>${fd(d)}</h4><b>${n(sum(r.map(x=>({q:x[3]})),'q'))}</b>${Object.entries(m).map(([k,q])=>`<div><span>${k}</span><em>${n(q)}</em></div>`).join('')}</div>`}).join('')+'</div>';
 const bm=G.filter(x=>x.W>0).sort((a,b)=>ord(a,b)||(b.cf-b.po)-(a.cf-a.po));
 bar('s5',70+bm.length*40,{type:'bar',data:{labels:bm.map(x=>x.m),datasets:[{label:'Pending to place PO',data:bm.map(x=>x.cf-x.po),backgroundColor:'#f5a524'},{label:'Remaining BYD Stock 2026',data:bm.map(x=>x.W),backgroundColor:'#2dd4bf'}]},options:{indexAxis:'y',maintainAspectRatio:false,layout:{padding:{right:36}},plugins:{legend:{position:'top'},datalabels:dl({anchor:'end',align:'end'})}}});
