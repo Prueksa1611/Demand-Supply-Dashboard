@@ -33,6 +33,20 @@ body{font-family:"Segoe UI",Arial,sans-serif}.d{color:#555}
 .receiving-week{display:grid;grid-template-columns:repeat(7,minmax(95px,1fr));gap:6px;overflow:auto}.receiving-day{border:1px solid #ccc;border-radius:6px;min-height:105px;padding:7px;color:#111;background:#fff}.receiving-day h4{margin:0 0 6px;border-bottom:1px solid #ddd;padding-bottom:4px;color:#111}.receiving-item{margin:3px 0;padding:4px;border-radius:4px;background:#e7e7e7;color:#111;font-size:12px}.receiving-item.cbu{background:#dceaf5;color:#111}.receiving-item.ckd{background:#e5e5e5;color:#111}.receiving-item summary{cursor:pointer;font-weight:600;color:#000}.receiving-item details{cursor:pointer}.tax-split{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.tax-split{grid-template-columns:1fr}}
 .cbu-event{background:#dceaf5;color:#163d59}.ckd-event{background:#e5e5e5;color:#333}
 @media(max-width:900px){.roll-grid{grid-template-columns:repeat(2,minmax(120px,1fr))}}
+
+/* CI refinement: restrained premium dark/neutral palette, high contrast */
+.wk thead tr:first-child th,.wk th[rowspan="2"]{background:#202020!important;color:#fff!important;font-weight:700}
+.wk thead tr:nth-child(2) th{background:#e5e5e5!important;color:#202020!important;font-weight:700}
+.wk tbody td{color:#202020;background:#fff}
+.wk tbody tr:nth-child(even) td{background:#f6f6f6}
+.wk th[rowspan="2"]{background:#202020!important;color:#fff!important}
+.k{background:#202020!important;color:#fff!important}
+.k:nth-child(4n+2){background:#565656!important}.k:nth-child(4n+3){background:#777!important}.k:nth-child(4n){background:#9a9a9a!important;color:#111!important}
+.panel{background:#f4f4f4!important;color:#202020;border-color:#d0d0d0}
+.tc h4{color:#202020!important}.tc{background:#fff;border-color:#d0d0d0}.tc b,.tc em{color:#202020}
+.chip{color:#202020!important}.c1{background:#d8efeb!important;color:#164e46!important}.c2{background:#f6e6c7!important;color:#6b4500!important}.c3{background:#e8dff4!important;color:#48316b!important}.c4{background:#dcebd9!important;color:#244d20!important}.c5{background:#dbe8f5!important;color:#204b75!important}
+.cal .h{background:#202020!important;color:#fff!important}.cal .chip{color:#202020!important}
+
 </style></head><body>
 <header><h1>DEMAND &amp; SUPPLY DASHBOARD</h1><div class="sub">REVER STOCK POSITION · SUPPLY POSITION · FULFILLMENT &amp; OPERATION · BYD SHIPMENT &amp; PRODUCTION PLAN</div><div class="upd" id="upd"></div></header>
 <nav><b class="on">DEMAND &amp; SUPPLY SUMMARY</b><b class="off">DEMAND &amp; SUPPLY PLANNING (being prepared)</b></nav>
@@ -149,7 +163,7 @@ const ck=G.filter(x=>x.o=='CKD'),cbuk=G.filter(x=>x.o=='CBU');$('k4cbu').innerHT
 const cb=P.plan.filter(r=>r[0]=='CBU'&&r[1]>=T&&r[1]<='2026-12-31'),dts=[...new Set(cb.map(r=>r[1]))].sort(),dm=[...new Set(cb.map(r=>r[2]))].sort();$('v4').innerHTML='<div class="tl">'+dts.map(d=>{const r=cb.filter(x=>x[1]==d),m={};r.forEach(x=>m[x[2]]=(m[x[2]]||0)+x[3]);return `<div class="tc"><h4>${fd(d)}</h4><b>${n(sum(r.map(x=>({q:x[3]})),'q'))}</b>${Object.entries(m).map(([k,q])=>`<div><span>${k}</span><em>${n(q)}</em></div>`).join('')}</div>`}).join('')+'</div>';
 // CKD ETA table, allocated only against pending receiving balance to avoid overstating inbound.
 const etaRows=[];R.filter(r=>r.o=='CKD'&&r.O>0).forEach(r=>{let left=r.O;const key=(r.m+'|'+r.c).toLowerCase();D.ss.filter(x=>x[0]=='CKD'&&x[1]==key&&x[2]=='Production Plan'&&x[7]&&x[7]>=T).sort((a,b)=>a[7].localeCompare(b[7])).forEach(x=>{const qty=Math.min(x[4],Math.max(left,0));left-=qty;if(qty)etaRows.push([x[7],r.m,r.c,qty]);});});
-const etaDates=[...new Set(etaRows.map(r=>r[0]))].sort();$('ckdeta').innerHTML='<div class="tl">'+etaDates.map(d=>{const rows=etaRows.filter(r=>r[0]==d),byModel={};rows.forEach(r=>{byModel[r[1]]=byModel[r[1]]||{};byModel[r[1]][r[2]]=(byModel[r[1]][r[2]]||0)+r[3]});return '<div class="tc"><h4>'+fd(d)+'</h4><b>'+n(rows.reduce((a,r)=>a+r[3],0))+'</b>'+Object.entries(byModel).map(([model,colors])=>'<div><span>'+model+'</span><em>'+n(Object.values(colors).reduce((a,q)=>a+q,0))+'</em></div>'+Object.entries(colors).map(([color,q])=>'<div><span>　'+color+'</span><em>'+n(q)+'</em></div>').join('')).join('')+'</div>'}).join('')+'</div>';
+const etaDates=[...new Set(etaRows.map(r=>r[0]))].sort();$('ckdeta').innerHTML='<div class=\"tl\">'+etaDates.map(d=>{const rows=etaRows.filter(r=>r[0]==d),byModel={};rows.forEach(r=>{byModel[r[1]]=byModel[r[1]]||{};byModel[r[1]][r[2]]=(byModel[r[1]][r[2]]||0)+r[3]});return '<div class=\"tc\"><h4>'+fd(d)+'</h4><b>'+n(rows.reduce((a,r)=>a+r[3],0))+'</b>'+Object.entries(byModel).map(([model,colors])=>'<div class=\"eta-model\" style=\"display:block;cursor:pointer;font-weight:700;color:#202020;border-top:1px solid #ddd;padding-top:6px\" onclick=\"this.nextElementSibling.style.display=this.nextElementSibling.style.display===\'block\'?\'none\':\'block\"\"><span>'+model+'</span><em>'+n(Object.values(colors).reduce((a,q)=>a+q,0))+'</em></div><div class=\"eta-colors\" style=\"display:none;padding-left:8px\">'+Object.entries(colors).map(([color,q])=>'<div><span>'+color+'</span><em>'+n(q)+'</em></div>').join('')+'</div>').join('')+'</div>'}).join('')+'</div>';
 const cprod=D.ss.filter(r=>r[0]=='CKD'&&r[2]=='Production Plan'&&r[3]&&r[3]>='2026-11-01');
 const weeks=(month)=>{const [y,m]=month.split('-').map(Number),last=new Date(y,m,0).getDate(),out=[];for(let d=1,w=1;d<=last;d+=7,w++){const a=d,b=Math.min(d+6,last),start=month+'-'+String(a).padStart(2,'0'),end=month+'-'+String(b).padStart(2,'0');out.push({start,end,label:'WK'+w});}return out};
 const monthKeys=[...new Set(cprod.map(r=>r[3].slice(0,7)))].sort(),models=[...new Set(cprod.map(r=>r[5]).concat(D.ss.filter(r=>r[0]=='CKD'&&r[2]=='BYD Stock').map(r=>r[5])))];
