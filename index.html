@@ -67,7 +67,7 @@ body{font-family:"Segoe UI",Arial,sans-serif}.d{color:#555}
 <script>
 let D;
 const ld=u=>fetch(u+'?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()});
-ld('data/data.json').catch(()=>ld('data.json')).then(d=>{D=d;main()}).catch(e=>{document.getElementById('upd').textContent=D?'Display error: '+e.message:'Data file not found. Upload data.json to the repository.'});
+ld('./data.json').then(d=>{D=d;main()}).catch(e=>{document.getElementById('upd').textContent='Data file not found or invalid: '+e.message+' — upload data.json to the repository root.'});
 function main(){
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=iso(new Date()),eom=s=>{const[y,m]=s.split('-');return iso(new Date(+y,+m,0))},m5=(s=>{const[y,m]=s.split('-');return iso(new Date(+y,+m,-5))})(D.q3);
