@@ -19,10 +19,10 @@ main{max-width:1500px;margin:auto;padding:0 28px 50px}h2{font-size:13px;letter-s
 select{background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:inherit}.row{display:flex;gap:14px;align-items:center;margin-bottom:8px}.opt{display:inline-flex;gap:6px}.opt button{font:inherit;padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:#ffffff;color:var(--ink);cursor:pointer}.opt button.on{background:#111111;border-color:#111111}
 .tl{display:flex;gap:10px;overflow:auto;padding-bottom:8px}.tc{min-width:170px;background:#ffffff;border:1px solid var(--line);border-radius:12px;padding:10px}.tc h4{margin:0;font-size:13px;color:#7ff0e0}.tc b{font-size:20px}.tc div{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;border-top:1px solid var(--line);padding:3px 0}.tc em{font-style:normal;font-weight:700}
 .wk td:first-child,.wk th:first-child{position:sticky;left:0;background:#ffffff;z-index:1}.wk th{text-align:center}.wk td{text-align:center}
-.hl{font-size:19px;font-weight:700;margin:6px 0 2px}.hl+.d{margin-bottom:12px}.xb{position:absolute;top:14px;right:14px;font:12px "Segoe UI",Arial;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:#ffffff;color:var(--ink);cursor:pointer}.panel{position:relative}.cal .today{outline:2px solid #fbbf24;outline-offset:-2px;background:#1d2145}.cal .today .n{color:#fbbf24;font-weight:700}.c4{background:rgba(34,197,94,.22);color:#86efac}.c5{background:rgba(96,165,250,.22);color:#93c5fd}.cal .chip[data-i]{cursor:pointer}#pop{position:fixed;inset:0;display:none;background:rgba(0,0,0,.55);align-items:center;justify-content:center;z-index:50}#pop.on{display:flex}#pop>div{background:#ffffff;border:1px solid var(--line);border-radius:16px;padding:18px 24px;min-width:260px;line-height:1.8}header{padding-top:32px}h1{font-size:36px;letter-spacing:1px;font-weight:800;color:#000}
+.hl{font-size:19px;font-weight:700;margin:6px 0 2px}.hl+.d{margin-bottom:12px}.xb{position:absolute;top:14px;right:14px;font:12px "Segoe UI",Arial;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:#ffffff;color:var(--ink);cursor:pointer}.panel{position:relative}.cal .today{outline:2px solid #000000;outline-offset:-2px;background:#ffffff}.cal .today .n{color:#000000;font-weight:700}.c4{background:rgba(34,197,94,.22);color:#86efac}.c5{background:rgba(96,165,250,.22);color:#93c5fd}.cal .chip[data-i]{cursor:pointer}#pop{position:fixed;inset:0;display:none;background:rgba(0,0,0,.55);align-items:center;justify-content:center;z-index:50}#pop.on{display:flex}#pop>div{background:#ffffff;border:1px solid var(--line);border-radius:16px;padding:18px 24px;min-width:260px;line-height:1.8}header{padding-top:32px}h1{font-size:36px;letter-spacing:1px;font-weight:800;color:#000}
 .k{border-radius:8px}.panel{border-radius:8px;box-shadow:none}.upd{color:#111;background:#f5f5f5;border-radius:6px}
 nav b{border-radius:4px}nav b.on{background:#111;color:#fff}
-.cal .h{background:#111;color:#fff}.cal>div{background:#fff}.cal .today{background:#fff3e8}
+.cal .h{background:#111;color:#fff}.cal>div{background:#fff}.cal .today{background:#ffffff}
 body{font-family:"Segoe UI",Arial,sans-serif}.d{color:#555}
 .short-note{color:#d00000!important;font-weight:700}
 .roll-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
@@ -63,12 +63,13 @@ body{font-family:"Segoe UI",Arial,sans-serif}.d{color:#555}
 
 <p class="hl" id="hl5"></p>
 <div class="panel"><h3>Production plan by model</h3><p class="d" id="d5"></p><div><canvas id="s6"></canvas></div><p class="d short-note" style="margin-top:10px"><b>Plan, not confirmed inbound.</b> Production plans are shown separately and should not be added to inbound with ETA or the December ETA schedule.</p><div class="tw" id="t5"></div></div>
+<div class="panel"><h3>CBU and CKD Shipment Plan — Monthly calendar</h3><div class="row"><label>Month <select id="mm"></select></label></div><div id="cal"></div></div>
 <div class="panel"><h3>CBU and CKD Shipment Plan</h3><div class="roll-controls"><button id="prev7">← Previous 7 days</button><button id="next7">Next 7 days →</button><span id="range7" class="d"></span></div><div id="rollcal"></div></div>
 </main>
 <script>
 let D;
 const ld=u=>fetch(u+'?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()});
-ld('./data.json').then(d=>{D=d;main()}).catch(e=>{document.getElementById('upd').textContent='Data file not found or invalid: '+e.message+' — upload data.json to the repository root.'});
+ld('./data.json').then(d=>{D=d;try{main()}catch(e){console.error('Dashboard initialization failed:',e);document.getElementById('upd').textContent='Dashboard initialization error: '+(e&&e.message||e);}}).catch(e=>{document.getElementById('upd').textContent='Could not load data.json: '+(e&&e.message||e)+' — check that data.json exists at repository root.'});
 function main(){
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=iso(new Date()),eom=s=>{const[y,m]=s.split('-');return iso(new Date(+y,+m,0))},m5=(s=>{const[y,m]=s.split('-');return iso(new Date(+y,+m,-5))})(D.q3);
@@ -88,8 +89,8 @@ const P={today,R:RR,meta:D.meta,
  lc:D.lc.filter(r=>r[5]=='Pending'||(r[6]&&r[6]>=today)).map(r=>[og(r[0]),r[0],r[1],r[2],r[3],r[4],r[5]||'(blank)',r[6]])};
 globalThis.DS={P};
 const $=id=>document.getElementById(id),n=v=>Math.round(v).toLocaleString('en-US'),T=P.today,R=P.R;
-Chart.defaults.color='#111111';Chart.defaults.borderColor='#bdbdbd';Chart.register(ChartDataLabels);
-const dl=o=>({color:'#111111',font:{size:11,weight:600},formatter:v=>v?n(v):'',...o}),col=i=>`hsl(${(i*47)%360} 70% 62%)`;
+Chart.defaults.color='#000000';Chart.defaults.borderColor='#bdbdbd';Chart.defaults.plugins.datalabels.color='#000000';Chart.register(ChartDataLabels);
+const dl=o=>({color:'#000000',font:{size:11,weight:600},formatter:v=>v?n(v):'',...o}),col=i=>`hsl(${(i*47)%360} 70% 62%)`;
 const sum=(a,k)=>a.reduce((s,x)=>s+x[k],0),ord=(a,b)=>a.o==b.o?0:a.o=='CBU'?-1:1,D0=d=>new Date(d+'T00:00:00');
 const fd=d=>D0(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),full=d=>D0(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),ml=ym=>D0(ym+'-01').toLocaleDateString('en-GB',{month:'short',year:'2-digit'}).replace(' ','-');
 const kp=a=>a.map(([l,v,s])=>`<div class="k"><span>${l}</span><b>${n(v)}<u>units</u></b><i>${s||''}</i></div>`).join('');
@@ -121,7 +122,7 @@ const rt2=()=>{const c=$('c2').value,rows=[];units(c).filter(x=>x.bk-x.rev-x.dl>
  if(x.Q+x.X>=s)row('Waiting Shipment');else if(p>=s)row('Suggest to order',s);else if(p>0){row('Suggest to order',p);row('Additional order',s-p)}else row('Additional order',s)});
  $('t2').innerHTML=tbl(hd(c,['Remaining stock','Pending place PO','Pending receiving','Status','Suggest amount']),rows,L(c))};csel('c2',rt2);rt2();
 // fulfillment
-const ctr=(t,s)=>({id:'ctr',afterDraw(c){const a=c.chartArea,x=c.ctx,cx=(a.left+a.right)/2,cy=(a.top+a.bottom)/2;x.save();x.textAlign='center';x.fillStyle='#e8eaf8';x.font='700 20px Segoe UI';x.fillText(t,cx,cy+2);x.font='11px Segoe UI';x.fillStyle='#8f96bb';x.fillText(s,cx,cy+17);x.restore()}});
+const ctr=(t,s)=>({id:'ctr',afterDraw(c){const a=c.chartArea,x=c.ctx,cx=(a.left+a.right)/2,cy=(a.top+a.bottom)/2;x.save();x.textAlign='center';x.fillStyle='#000000';x.font='700 20px Segoe UI';x.fillText(t,cx,cy+2);x.font='11px Segoe UI';x.fillStyle='#000000';x.fillText(s,cx,cy+17);x.restore()}});
 const dn=(id,t,s,a,b,l1,l2)=>bar(id,200,{type:'doughnut',data:{labels:[l1,l2],datasets:[{data:[a,b],backgroundColor:['#2dd4bf','#f5a524'],borderWidth:0}]},options:{maintainAspectRatio:false,cutout:'68%',plugins:{legend:{position:'right'},datalabels:dl({formatter:v=>Math.round(v/(a+b)*100)+'%'})}},plugins:[ctr(n(t),s)]});
 const cf=sum(G,'cf'),po=sum(G,'po'),O=sum(G,'O');dn('d1',cf,'Confirmed order 2026',po,cf-po,'Placed PO '+n(po),'Pending to place PO '+n(cf-po));dn('d2',po,'Placed PO',po-O,O,'Actual received '+n(po-O),'Pending receiving '+n(O));
 $('hl2').textContent='89% of placed PO, and 87% of PO units received.';
