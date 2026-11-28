@@ -58,10 +58,9 @@ body{font-family:"Segoe UI",Arial,sans-serif}.d{color:#555}
 <div class="panel"><h3>PENDING TAX PAYMENT</h3><div class="tax-split"><div><h3>CBU</h3><div class="row"><label>Color <select id="taxcbu"></select></label></div><div id="taxcbutable"></div></div><div><h3>CKD</h3><div class="row"><label>Color <select id="taxckd"></select></label></div><div id="taxckdtable"></div></div></div></div>
 <div class="panel"><h3>DEMAND &amp; SUPPLY PLANNING</h3><div class="row"><label>Origin <select id="planOrigin"><option value="">All origins</option><option>CBU</option><option>CKD</option></select></label><label>Color <select id="planColor"></select></label></div><div id="t6"></div></div>
 
-<h2>BYD Shipment &amp; Production Plan</h2><div class="kpis" id="k4"></div>
-<div class="panel"><h3>CBU SHIPMENT PLAN</h3><div id="v4"></div></div>
+<h2>BYD Shipment &amp; Production Plan</h2><h3>CBU-Import</h3><div class="kpis" id="k4cbu"></div><div class="panel"><h3>CBU SHIPMENT PLAN</h3><div id="v4"></div></div><h3 style="margin-top:24px">CKD-Local Production</h3><div class="kpis" id="k4"></div><div class="panel"><h3>Estimated Arrival Date of CKD</h3><p class="d short-note">ETA is a calculated schedule, not BYD confirmed.</p><div id="ckdeta"></div></div><div class="panel"><h3>CKD Production Plan · Nov &amp; Dec 2026</h3><div id="ckdprod"></div></div>
 
-<div class="panel"><h3>CBU and CKD Shipment Plan — Monthly calendar</h3><div class="leg" id="shipmentLegend"><div><span class="chip c4">Received</span> Actual receiving / stock already received</div><div><span class="chip c5">CBU ETA</span> CBU planned shipment / receiving ETA</div><div><span class="chip c2">CKD Production Plan</span> CKD production plan (planned, not confirmed inbound)</div></div><div class="row"><label>Month <select id="mm"></select></label></div><div id="cal"></div></div>
+<div class="panel"><h3>CBU and CKD Shipment Plan — Monthly calendar</h3><div class="leg" id="shipmentLegend"><div><span class="chip c4">Received</span> Actual receiving / stock already received</div><div><span class="chip c5">CBU ETA</span> CBU planned shipment / receiving ETA</div><div><span class="chip c2">CKD ETA</span> Calculated ETA from CKD production schedule</div></div><div class="row"><label>Month <select id="mm"></select></label></div><div id="cal"></div></div>
 </main>
 <script>
 let D;
@@ -83,7 +82,7 @@ const RR=D.calc.map(([o,m,c,rev,dl,bk,cf,po])=>{const k=(m+'|'+c).toLowerCase(),
 const om0={};RR.forEach(r=>om0[r.m.toLowerCase()]=r.o);const og=m=>om0[String(m).toLowerCase()]||'?';
 const P={today,R:RR,meta:D.meta,
  plan:D.ss.filter(r=>(r[2]=='CBU-Shipment plan'||r[2]=='Production Plan')&&r[3]).map(r=>[r[0],r[3],r[5],r[4],r[6]]),
- lc:D.lc.filter(r=>r[5]=='Pending'||(r[6]&&r[6]>=today)).map(r=>[og(r[0]),r[0],r[1],r[2],r[3],r[4],r[5]||'(blank)',r[6]])};
+ ss:D.ss,lc:D.lc.filter(r=>r[5]=='Pending'||(r[6]&&r[6]>=today)).map(r=>[og(r[0]),r[0],r[1],r[2],r[3],r[4],r[5]||'(blank)',r[6]])};
 globalThis.DS={P};
 const $=id=>document.getElementById(id),n=v=>Math.round(v).toLocaleString('en-US'),T=P.today,R=P.R;
 Chart.register(ChartDataLabels);Chart.defaults.color='#000000';Chart.defaults.borderColor='#bdbdbd';Chart.defaults.plugins.datalabels.color='#000000';Chart.defaults.plugins.datalabels.font={weight:'bold'};
@@ -131,7 +130,11 @@ const pr=G.filter(x=>x.O>0).sort((a,b)=>b.O-a.O),pt=pr.slice(0,10);
 $('d4b').textContent='Top '+pt.length+' of '+n(O)+' units · Dec ETA schedule is not supplier-confirmed';
 bar('s4b',100+pt.length*34,{type:'bar',data:{labels:pt.map(x=>x.m),datasets:[{label:'Calculated Dec ETA',data:pt.map(x=>Math.min(x.X,x.O)),backgroundColor:'#2dd4bf'},{label:'No Dec ETA',data:pt.map(nod),backgroundColor:'#ff5d7a'}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{stacked:true},y:{stacked:true}},layout:{padding:{right:10}},plugins:{legend:{position:'top'},datalabels:dl({})}}});
 const pm=new Set(G.filter(x=>x.O>0).map(x=>x.m)),pl=o=>P.plan.filter(r=>r[0]==o&&r[1]>=T&&r[1]<='2026-12-31'&&pm.has(r[2])).map(r=>[r[1],r[2],r[3],r[4]]);
-const receivingEvents=(()=>{const m={};['CBU','CKD'].flatMap(o=>pl(o).map(r=>({date:r[0],model:r[1],qty:r[2],color:r[3],origin:o}))).forEach(e=>{const k=e.date+'|'+e.model+'|'+e.origin,x=m[k]=m[k]||{date:e.date,model:e.model,origin:e.origin,qty:0,colors:{}};x.qty+=e.qty;x.colors[e.color]=(x.colors[e.color]||0)+e.qty});return Object.values(m).map(x=>({...x,colorDetails:Object.entries(x.colors).sort().map(([c,q])=>c+' · '+n(q))})).sort((a,b)=>a.date.localeCompare(b.date))})();let receivingOffset=0;
+const receivingEvents=(()=>{const m={};const add=(date,model,qty,color,origin)=>{if(!date||date<T||date>'2026-12-31'||!pm.has(model))return;const k=date+'|'+model+'|'+origin,x=m[k]=m[k]||{date,model,origin,qty:0,colors:{}};x.qty+=qty;x.colors[color]=(x.colors[color]||0)+qty};
+pl('CBU').forEach(r=>add(r[0],r[1],r[2],r[3],'CBU'));
+// CKD receiving progress is based on the ETA column, not Production Plan date.
+D.ss.filter(r=>r[0]=='CKD'&&r[2]=='Production Plan'&&r[7]).forEach(r=>add(r[7],r[5],r[4],r[6],'CKD'));
+return Object.values(m).map(x=>({...x,colorDetails:Object.entries(x.colors).sort().map(([c,q])=>c+' · '+n(q))})).sort((a,b)=>a.date.localeCompare(b.date))})();let receivingOffset=0;
 const receiveWeek=()=>{const start=new Date(T+'T12:00:00');start.setDate(start.getDate()+receivingOffset);const days=[];for(let i=0;i<7;i++){const d=new Date(start);d.setDate(d.getDate()+i);days.push(iso(d));}$('rrange').textContent=full(days[0])+' – '+full(days[6]);['CBU','CKD'].forEach(o=>{$('rc'+(o=='CBU'?'1':'2')).innerHTML='<div class="receiving-week">'+days.map(d=>'<div class="receiving-day"><h4>'+full(d)+'</h4>'+receivingEvents.filter(e=>e.date==d&&e.origin==o).map((e,i)=>'<details class="receiving-item '+o.toLowerCase()+'"><summary>'+e.model+' · '+n(e.qty)+'</summary><div style="margin-top:5px;color:#000">'+(e.colorDetails||[]).join('<br>')+'</div></details>').join('')+'</div>').join('')+'</div>'});};$('rprev').onclick=()=>{receivingOffset-=7;receiveWeek()};$('rnext').onclick=()=>{receivingOffset+=7;receiveWeek()};receiveWeek();
 const lc=P.lc.slice().sort((a,b)=>(a[7]||'9')<(b[7]||'9')?-1:1),lcm=[...new Set(lc.filter(r=>r[7]).map(r=>r[7].slice(0,7)))].sort();
 const lcal=()=>calendar('lcal',$('lm').value,agg(lc.filter(r=>r[7]).map(r=>[r[7],r[1],r[3]]),'c2',(m,q)=>m+' '+n(q)));msel('lm',lcm,T.slice(0,7),lcal);lcal();
@@ -142,8 +145,14 @@ const planCols=['Origin','Model','REVER Stock','Dealer Stock','Active Booking','
 const renderPlan=()=>{const origin=$('planOrigin').value,color=$('planColor').value;const rows=G.filter(x=>(!origin||x.o==origin)&&(!color||color=='All colors'||x.c==color)).sort((a,b)=>ord(a,b)||a.m.localeCompare(b.m)).map(x=>[x.o,x.m,x.rev,x.dl,x.bk,Math.max(x.bk-x.rev-x.dl,0),x.cf,x.po,x.po-x.O,x.O,x.Q,x.X]);$('t6').innerHTML=tbl(planCols,rows,2)};
 $('planColor').innerHTML='<option value="">All colors</option>'+colors.map(c=>`<option>${c}</option>`).join('');$('planOrigin').onchange=renderPlan;$('planColor').onchange=renderPlan;renderPlan();
 // BYD section
-const ck=G.filter(x=>x.o=='CKD');$('k4').innerHTML=kp([['PLACED PO',sum(ck,'po'),'Updated '+full(T)],['PENDING RECEIVING FROM PO',sum(ck,'O'),''],['ESTIMATED BYD STOCK UNTIL END OF 2026',sum(ck,'W'),'Calculated using existing stock, production plan and demand']]);
+const ck=G.filter(x=>x.o=='CKD'),cbuk=G.filter(x=>x.o=='CBU');$('k4cbu').innerHTML=kp([['PLACED PO (CBU)',sum(cbuk,'po'),'CBU only'],['PENDING RECEIVING FROM PO (CBU)',sum(cbuk,'O'),'CBU only']]);$('k4').innerHTML=kp([['PLACED PO',sum(ck,'po'),'CKD only · Updated '+full(T)],['PENDING RECEIVING FROM PO',sum(ck,'O'),'CKD only'],['ESTIMATED BYD STOCK UNTIL END OF 2026',sum(ck,'W'),'Calculated using existing stock, production plan and demand']]);
 const cb=P.plan.filter(r=>r[0]=='CBU'&&r[1]>=T&&r[1]<='2026-12-31'),dts=[...new Set(cb.map(r=>r[1]))].sort(),dm=[...new Set(cb.map(r=>r[2]))].sort();$('v4').innerHTML='<div class="tl">'+dts.map(d=>{const r=cb.filter(x=>x[1]==d),m={};r.forEach(x=>m[x[2]]=(m[x[2]]||0)+x[3]);return `<div class="tc"><h4>${fd(d)}</h4><b>${n(sum(r.map(x=>({q:x[3]})),'q'))}</b>${Object.entries(m).map(([k,q])=>`<div><span>${k}</span><em>${n(q)}</em></div>`).join('')}</div>`}).join('')+'</div>';
+// CKD ETA table, allocated only against pending receiving balance to avoid overstating inbound.
+const etaRows=[];R.filter(r=>r.o=='CKD'&&r.O>0).forEach(r=>{let left=r.O;const key=(r.m+'|'+r.c).toLowerCase();D.ss.filter(x=>x[0]=='CKD'&&x[1]==key&&x[2]=='Production Plan'&&x[7]&&x[7]>=T).sort((a,b)=>a[7].localeCompare(b[7])).forEach(x=>{const qty=Math.min(x[4],Math.max(left,0));left-=qty;if(qty)etaRows.push([x[7],r.m,r.c,qty]);});});
+$('ckdeta').innerHTML=tbl(['ETA','Model','Color','Qty.'],etaRows.sort((a,b)=>a[0].localeCompare(b[0])),2);
+const cprod=D.ss.filter(r=>r[0]=='CKD'&&r[2]=='Production Plan'&&r[3]&&r[3]>='2026-11-01'&&r[3]<='2026-12-31'),byMonth={};cprod.forEach(r=>{const mo=r[3].slice(0,7);byMonth[mo]=byMonth[mo]||{};byMonth[mo][r[5]]=(byMonth[mo][r[5]]||0)+r[4]});
+const weeks=(month)=>{const [y,m]=month.split('-').map(Number),last=new Date(y,m,0).getDate(),out=[];for(let d=1;d<=last;d+=7){const a=d,b=Math.min(d+6,last),start=month+'-'+String(a).padStart(2,'0'),end=month+'-'+String(b).padStart(2,'0');out.push({start,end});}return out};
+let prodhtml='';['2026-11','2026-12'].forEach(mo=>{const wr=weeks(mo),models=[...new Set(cprod.filter(r=>r[3].startsWith(mo)).map(r=>r[5]))].sort();prodhtml+='<h4>'+ml(mo)+'</h4>'+tbl(['Model','Monthly Total',...wr.map(w=>w.start.slice(5)+'–'+w.end.slice(5))],models.map(model=>{const rows=cprod.filter(r=>r[3].startsWith(mo)&&r[5]==model);return [model,rows.reduce((a,r)=>a+r[4],0),...wr.map(w=>rows.filter(r=>r[3]>=w.start&&r[3]<=w.end).reduce((a,r)=>a+r[4],0))]}),1)});$('ckdprod').innerHTML=prodhtml;
 const bm=G.filter(x=>x.W>0).sort((a,b)=>ord(a,b)||(b.cf-b.po)-(a.cf-a.po));
 bar('s5',70+bm.length*40,{type:'bar',data:{labels:bm.map(x=>x.m),datasets:[{label:'Pending to place PO',data:bm.map(x=>x.cf-x.po),backgroundColor:'#f5a524'},{label:'Remaining BYD Stock 2026',data:bm.map(x=>x.W),backgroundColor:'#2dd4bf'}]},options:{indexAxis:'y',maintainAspectRatio:false,layout:{padding:{right:36}},plugins:{legend:{position:'top'},datalabels:dl({anchor:'end',align:'end'})}}});
 const all=[];for(let y=2026;y<=2027;y++)for(let m=1;m<=12;m++){const s=y+'-'+String(m).padStart(2,'0');if(s<='2027-04')all.push(s)}
@@ -153,7 +162,7 @@ D.vin.forEach(r=>{const k=kmap[r[0]];if(k&&r[2]=='Y2026'&&r[3]&&r[3]<=T)ev.push(
 D.ss.forEach(r=>{if(r[0]=='CBU'&&r[2]=='CBU-Shipment plan'&&r[7]&&r[7]>T)ev.push([r[7],r[5],r[6],r[4],'CBU'])});
 R.filter(r=>r.o=='CKD').forEach(r=>{let left=r.O;const k=(r.m+'|'+r.c).toLowerCase();
  D.ss.filter(x=>x[0]=='CKD'&&x[1]==k&&x[7]&&(x[2]=='Production Plan')).map(x=>[x[7],x[4]]).filter(x=>x[0]>T).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).forEach(([d,q])=>{const e=Math.min(q,Math.max(left,0));left-=e;if(e)ev.push([d,r.m,r.c,e,'CKD']);})});
-const kc={REC:['c4','Received'],CBU:['c5','CBU ETA'],CKD:['c2','CKD Production Plan']};
+const kc={REC:['c4','Received'],CBU:['c5','CBU ETA'],CKD:['c2','CKD ETA']};
 const mcal=()=>{const ym=$('mm').value,m={};ev.filter(e=>e[0].startsWith(ym)).forEach(e=>{const k=e[0]+'|'+e[1]+'|'+e[4],x=m[k]=m[k]||{d:e[0],mo:e[1],kd:e[4],q:0,det:{}};x.q+=e[3];x.det[e[2]]=(x.det[e[2]]||0)+e[3]});
  calendar('cal',ym,Object.values(m).map(x=>({d:x.d,c:kc[x.kd][0],t:`${x.mo} ${kc[x.kd][1]} ${n(x.q)} units`,det:Object.entries(x.det).sort().map(([c,q])=>c+' '+n(q)+' units')})))};msel('mm',all,T.slice(0,7),mcal);mcal();
 globalThis.DS.ev=ev;
