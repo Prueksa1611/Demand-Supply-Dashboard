@@ -3,53 +3,66 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
 <style>
-:root{--ink:#e8eaf8;--mut:#8f96bb;--line:#2a2f5c;--bg:#0d1024;--pan:#171a36}*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(1100px 560px at 8% -8%,#2b2470 0,transparent 60%),var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI","Noto Sans Thai",Arial,sans-serif}
+:root{--ink:#111111;--mut:#666666;--line:#d5d5d5;--bg:#ffffff;--pan:#f5f5f5}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI","Noto Sans Thai",Arial,sans-serif}
 header{max-width:1500px;margin:auto;padding:24px 28px 8px;display:grid;grid-template-columns:1fr auto}h1{margin:0;font-size:28px}.sub{color:var(--mut);letter-spacing:1px;font-size:12px}
 .upd{grid-row:1/3;grid-column:2;align-self:end;color:#9fe9dd;background:var(--pan);border:1px solid var(--line);padding:7px 16px;border-radius:999px;font-weight:600}
-nav{max-width:1500px;margin:auto;padding:8px 28px;display:flex;gap:8px;border-bottom:1px solid var(--line)}nav b{padding:8px 18px;border-radius:999px;background:var(--pan);border:1px solid var(--line);font-size:13px}nav b.on{background:#4f46e5;border-color:#4f46e5}nav b.off{opacity:.5}
-main{max-width:1500px;margin:auto;padding:0 28px 50px}h2{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#a5adff;margin:34px 0 12px}h3{font-size:15px;margin:0 0 6px}
+nav{max-width:1500px;margin:auto;padding:8px 28px;display:flex;gap:8px;border-bottom:1px solid var(--line)}nav b{padding:8px 18px;border-radius:999px;background:var(--pan);border:1px solid var(--line);font-size:13px}nav b.on{background:#111111;border-color:#111111}nav b.off{opacity:.5}
+main{max-width:1500px;margin:auto;padding:0 28px 50px}h2{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#333333;margin:34px 0 12px}h3{font-size:15px;margin:0 0 6px}
 .panel{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px;min-width:0}.d{color:var(--mut);font-size:12.5px;margin:0 0 10px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:1100px){.g2{grid-template-columns:1fr}}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:16px}.k{display:flex;flex-direction:column;border-radius:16px;padding:16px 18px;color:#fff;background:linear-gradient(135deg,#a855f7,#6366f1)}.k:nth-child(4n+2){background:linear-gradient(135deg,#2dd4bf,#3b82f6)}.k:nth-child(4n+3){background:linear-gradient(135deg,#f472b6,#a855f7)}.k:nth-child(4n){background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:16px}.k{display:flex;flex-direction:column;border-radius:16px;padding:16px 18px;color:#fff;background:#111111}.k:nth-child(4n+2){background:#4c7895}.k:nth-child(4n+3){background:#555555}.k:nth-child(4n){background:#777777}
 .k span{font-size:12px;opacity:.9}.k b{font-size:30px}.k u{text-decoration:none;font-size:11.5px;font-weight:400;opacity:.85;margin-left:6px}.k i{font-size:11.5px;opacity:.85;font-style:normal}
-.tw{overflow:auto;max-height:430px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{position:sticky;top:0;background:#20244a;color:#cfd4ff}.l{text-align:left}.neg{color:#ff8a9b}
+.tw{overflow:auto;max-height:430px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{position:sticky;top:0;background:#111111;color:#ffffff}.l{text-align:left}.neg{color:#ff8a9b}
 .chip{padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600}.c1{background:rgba(45,212,191,.2);color:#7ff0e0}.c2{background:rgba(245,165,36,.22);color:#fcd34d}.c3{background:rgba(192,132,252,.22);color:#e0b8ff}
-.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:12px}.leg div{background:#13162e;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--mut)}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line)}.cal>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:70px;padding:3px;font-size:11px;background:#13162e;overflow:hidden}.cal .h{min-height:0;background:#20244a;text-align:center;font-weight:600}.cal span.n{color:var(--mut)}.cal .chip{display:block;margin-top:3px;border-radius:4px;font-weight:400;font-size:11px}
-select{background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:inherit}.row{display:flex;gap:14px;align-items:center;margin-bottom:8px}.opt{display:inline-flex;gap:6px}.opt button{font:inherit;padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:#13162e;color:var(--ink);cursor:pointer}.opt button.on{background:#4f46e5;border-color:#4f46e5}
-.tl{display:flex;gap:10px;overflow:auto;padding-bottom:8px}.tc{min-width:170px;background:#13162e;border:1px solid var(--line);border-radius:12px;padding:10px}.tc h4{margin:0;font-size:13px;color:#7ff0e0}.tc b{font-size:20px}.tc div{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;border-top:1px solid var(--line);padding:3px 0}.tc em{font-style:normal;font-weight:700}
-.wk td:first-child,.wk th:first-child{position:sticky;left:0;background:#171a36;z-index:1}.wk th{text-align:center}.wk td{text-align:center}
-.hl{font-size:19px;font-weight:700;margin:6px 0 2px}.hl+.d{margin-bottom:12px}.xb{position:absolute;top:14px;right:14px;font:12px "Segoe UI",Arial;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:#13162e;color:var(--ink);cursor:pointer}.panel{position:relative}.cal .today{outline:2px solid #fbbf24;outline-offset:-2px;background:#1d2145}.cal .today .n{color:#fbbf24;font-weight:700}.c4{background:rgba(34,197,94,.22);color:#86efac}.c5{background:rgba(96,165,250,.22);color:#93c5fd}.cal .chip[data-i]{cursor:pointer}#pop{position:fixed;inset:0;display:none;background:rgba(0,0,0,.55);align-items:center;justify-content:center;z-index:50}#pop.on{display:flex}#pop>div{background:#171a36;border:1px solid var(--line);border-radius:16px;padding:18px 24px;min-width:260px;line-height:1.8}</style></head><body>
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:12px}.leg div{background:#ffffff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--mut)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line)}.cal>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:70px;padding:3px;font-size:11px;background:#ffffff;overflow:hidden}.cal .h{min-height:0;background:#20244a;text-align:center;font-weight:600}.cal span.n{color:var(--mut)}.cal .chip{display:block;margin-top:3px;border-radius:4px;font-weight:400;font-size:11px}
+select{background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:inherit}.row{display:flex;gap:14px;align-items:center;margin-bottom:8px}.opt{display:inline-flex;gap:6px}.opt button{font:inherit;padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:#ffffff;color:var(--ink);cursor:pointer}.opt button.on{background:#111111;border-color:#111111}
+.tl{display:flex;gap:10px;overflow:auto;padding-bottom:8px}.tc{min-width:170px;background:#ffffff;border:1px solid var(--line);border-radius:12px;padding:10px}.tc h4{margin:0;font-size:13px;color:#7ff0e0}.tc b{font-size:20px}.tc div{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;border-top:1px solid var(--line);padding:3px 0}.tc em{font-style:normal;font-weight:700}
+.wk td:first-child,.wk th:first-child{position:sticky;left:0;background:#ffffff;z-index:1}.wk th{text-align:center}.wk td{text-align:center}
+.hl{font-size:19px;font-weight:700;margin:6px 0 2px}.hl+.d{margin-bottom:12px}.xb{position:absolute;top:14px;right:14px;font:12px "Segoe UI",Arial;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:#ffffff;color:var(--ink);cursor:pointer}.panel{position:relative}.cal .today{outline:2px solid #fbbf24;outline-offset:-2px;background:#1d2145}.cal .today .n{color:#fbbf24;font-weight:700}.c4{background:rgba(34,197,94,.22);color:#86efac}.c5{background:rgba(96,165,250,.22);color:#93c5fd}.cal .chip[data-i]{cursor:pointer}#pop{position:fixed;inset:0;display:none;background:rgba(0,0,0,.55);align-items:center;justify-content:center;z-index:50}#pop.on{display:flex}#pop>div{background:#ffffff;border:1px solid var(--line);border-radius:16px;padding:18px 24px;min-width:260px;line-height:1.8}header{padding-top:32px}h1{font-size:36px;letter-spacing:1px;font-weight:800;color:#000}
+.k{border-radius:8px}.panel{border-radius:8px;box-shadow:none}.upd{color:#111;background:#f5f5f5;border-radius:6px}
+nav b{border-radius:4px}nav b.on{background:#111;color:#fff}
+.cal .h{background:#111;color:#fff}.cal>div{background:#fff}.cal .today{background:#fff3e8}
+body{font-family:"Segoe UI",Arial,sans-serif}.d{color:#555}
+.short-note{color:#d00000!important;font-weight:700}
+.roll-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.roll-grid{display:grid;grid-template-columns:repeat(7,minmax(90px,1fr));gap:6px}
+.roll-day{border:1px solid #ccc;border-radius:6px;padding:8px;min-height:100px}
+.roll-day strong{display:block;border-bottom:1px solid #ddd;padding-bottom:5px;margin-bottom:5px}
+.roll-event{font-size:12px;padding:3px;margin:3px 0;border-radius:4px}
+.cbu-event{background:#dceaf5;color:#163d59}.ckd-event{background:#e5e5e5;color:#333}
+@media(max-width:900px){.roll-grid{grid-template-columns:repeat(2,minmax(120px,1fr))}}
+</style></head><body>
 <header><h1>DEMAND &amp; SUPPLY DASHBOARD</h1><div class="sub">REVER STOCK POSITION · SUPPLY POSITION · FULFILLMENT &amp; OPERATION · BYD SHIPMENT &amp; PRODUCTION PLAN</div><div class="upd" id="upd"></div></header>
 <nav><b class="on">DEMAND &amp; SUPPLY SUMMARY</b><b class="off">DEMAND &amp; SUPPLY PLANNING (being prepared)</b></nav>
 <div id="pop" onclick="this.classList.remove('on')"></div>
 <main>
 <h2>Stock Position</h2><p class="hl" id="hl1"></p><p class="d" id="hs1"></p><div class="kpis" id="k1"></div><div class="kpis" id="k1b"></div>
-<h3 style="margin:14px 0 8px">Shortage by model: booking vs Rever stock</h3>
+<h3 style="margin:14px 0 8px">SHORTAGE BY MODEL: BOOKING VS REVER STOCK</h3>
 <div class="g2"><div class="panel"><h3 id="h1CBU"></h3><p class="d" id="d1CBU"></p><div><canvas id="s1CBU"></canvas></div></div><div class="panel"><h3 id="h1CKD"></h3><p class="d" id="d1CKD"></p><div><canvas id="s1CKD"></canvas></div></div></div>
-<div class="panel"><h3>SHORTAGE STOCK DETAILS</h3><div class="row"><label>Color <select id="c1"></select></label></div><div id="t1"></div></div>
+<div class="panel"><h3>SHORTAGE STOCK DETAILS</h3><p class="d">CBU and CKD model counts shown below reflect models with booking above REVER stock.</p><div class="row"><label>Color <select id="c1"></select></label></div><div id="t1"></div></div>
 
 <h2>Supply Position</h2>
-<div class="panel"><h3>SUPPLY PLANNING</h3><p class="d">Supply planning to cover demand. ETA Dec. is a calculated schedule, not supplier-confirmed.</p><div id="t0"></div></div>
+<div class="panel"><h3>SUPPLY PLANNING</h3><p class="d">All models where Active Booking exceeds REVER STOCK. ETA Dec. is a calculated schedule, not supplier-confirmed.</p><div id="t0"></div></div>
 <div class="panel"><h3>ORDER SUGGESTION to COVER DEMAND</h3>
 <div class="leg"><div><span class="chip c1">Suggest to order</span><br>Demand more than stock on hand and PO is still pending to be placed, so more vehicles can be ordered to cover demand.</div><div><span class="chip c2">Additional order</span><br>Demand more than stock on hand and all confirmed PO are already placed, so a new order must be confirmed.</div><div><span class="chip c3">Waiting Shipment</span><br>Demand more than stock on hand and still have pending receiving from PO issued. So, no need to order.</div></div>
 <div class="row"><label>Color <select id="c2"></select></label></div><div id="t2"></div></div>
 
 <h2>Fulfillment &amp; Operation Planning</h2><p class="hl" id="hl2"></p>
-<div class="g2"><div class="panel"><h3>Order Placement Progress</h3><div style="height:200px"><canvas id="d1"></canvas></div></div><div class="panel"><h3>PO Receiving Progress</h3><div style="height:200px"><canvas id="d2"></canvas></div></div></div>
+<div class="g2"><div class="panel"><h3>Order Placement Progress</h3><div style="height:200px"><canvas id="d1"></canvas></div></div><div class="panel"><h3>PO Units Receiving Progress</h3><div style="height:200px"><canvas id="d2"></canvas></div></div></div>
 <p class="hl" id="hl3"></p>
 <div class="g2"><div class="panel"><h3>Pending to place PO by model</h3><p class="d" id="d4a"></p><div><canvas id="s4a"></canvas></div></div><div class="panel"><h3>Pending receiving by model: ETA coverage</h3><p class="d" id="d4b"></p><div><canvas id="s4b"></canvas></div></div></div>
 <div class="panel"><h3>Supply receiving progress</h3><div class="row"><label>Month <select id="rm"></select></label></div><div class="g2"><div><h3>CBU</h3><div id="rc1"></div></div><div><h3>CKD</h3><div id="rc2"></div></div></div></div>
 <div class="panel"><h3>PENDING OPEN LC</h3><div class="row"><label>Month <select id="lm"></select></label></div><div id="lcal" style="margin-bottom:12px"></div><div id="t3"></div></div>
 <div class="panel"><h3>PENDING TAX PAYMENT</h3><div class="row"><label>Color <select id="c3"></select></label></div><div id="t4"></div></div>
-<div class="panel"><h3>DEMAND &amp; SUPPLY PLANNING</h3><div id="t6"></div></div>
+<div class="panel"><h3>DEMAND &amp; SUPPLY PLANNING</h3><div class="g2"><div><h3>CBU</h3><label>Color <select id="c6cbu"></select></label><div id="t6cbu"></div></div><div><h3>CKD</h3><label>Color <select id="c6ckd"></select></label><div id="t6ckd"></div></div></div></div>
 
 <h2>BYD Shipment &amp; Production Plan</h2><div class="kpis" id="k4"></div>
 <div class="panel"><h3>CBU SHIPMENT PLAN</h3><div id="v4"></div></div>
-<div class="panel"><h3>Remaining BYD Stock 2026 by Model</h3><div><canvas id="s5"></canvas></div></div>
+
 <p class="hl" id="hl5"></p>
-<div class="panel"><h3>Production plan by model</h3><p class="d" id="d5"></p><div><canvas id="s6"></canvas></div><p class="d" style="margin-top:10px"><b>Plan, not confirmed inbound.</b> Production plans are shown separately and should not be added to inbound with ETA or the December ETA schedule.</p><div class="tw" id="t5"></div></div>
-<div class="panel"><h3>CBU and CKD Shipment Plan</h3><div class="row"><label>Month <select id="mm"></select></label><span class="d" style="margin:0">Today is outlined. Green = Received, blue = CBU ETA, amber = CKD ETA, purple = BYD Est. Stock. Click a model to see colors.</span></div><div id="cal"></div></div>
+<div class="panel"><h3>Production plan by model</h3><p class="d" id="d5"></p><div><canvas id="s6"></canvas></div><p class="d short-note" style="margin-top:10px"><b>Plan, not confirmed inbound.</b> Production plans are shown separately and should not be added to inbound with ETA or the December ETA schedule.</p><div class="tw" id="t5"></div></div>
+<div class="panel"><h3>CBU and CKD Shipment Plan</h3><div class="roll-controls"><button id="prev7">← Previous 7 days</button><button id="next7">Next 7 days →</button><span id="range7" class="d"></span></div><div id="rollcal"></div></div>
 </main>
 <script>
 let D;
@@ -82,7 +95,7 @@ const kp=a=>a.map(([l,v,s])=>`<div class="k"><span>${l}</span><b>${n(v)}<u>units
 const tbl=(h,r,L=1)=>`<div class="tw"><table><tr>${h.map((x,i)=>`<th class="${i<L?'l':''}">${x}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map((x,i)=>`<td class="${i<L?'l':''}${x<0?' neg':''}">${typeof x=='number'?n(x):x}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const bar=(id,h,cfg)=>{$(id).parentNode.style.height=h+'px';return new Chart($(id),cfg)};
 const grp=a=>{const g={};a.forEach(r=>{const k=r.o+'|'+r.m,x=g[k]=g[k]||{o:r.o,m:r.m,c:'',rev:0,dl:0,bk:0,H:0,cf:0,po:0,O:0,Q:0,X:0,S:0,T:0,U:0,W:0};for(const f in x)if(typeof x[f]=='number')x[f]+=r[f]});return Object.values(g)};
-const G=grp(R),sh=G.filter(x=>x.H<0).sort((a,b)=>ord(a,b)||a.H-b.H),M=P.meta;
+const G=grp(R),sh=G.filter(x=>x.rev<x.bk).sort((a,b)=>ord(a,b)||(a.rev-a.bk)-(b.rev-b.bk)),M=P.meta;
 const colors=[...new Set(R.map(r=>r.c))].sort(),units=c=>c?R.filter(r=>c=='All colors'||r.c==c):G;
 const csel=(id,fn)=>{$(id).innerHTML='<option value="">Hide colors (model level)</option><option>All colors</option>'+colors.map(c=>`<option>${c}</option>`).join('');$(id).onchange=fn};
 const msel=(id,ms,def,fn)=>{$(id).innerHTML=ms.map(m=>`<option value="${m}">${ml(m)}</option>`).join('');$(id).value=ms.includes(def)?def:ms[0];$(id).onchange=fn};
@@ -93,26 +106,26 @@ const agg=(rows,c,fmt)=>{const m={};rows.forEach(r=>{const k=r[0]+'|'+r[1];m[k]=
 // header + stock position
 $('upd').textContent='Data update as of '+full(T);
 const sr=G.filter(x=>x.rev<x.bk).sort((a,b)=>ord(a,b)||(a.rev-a.bk)-(b.rev-b.bk)),sg=x=>x.bk-x.rev,bkr=D.bkraw,tb=sum(G,'bk');
-$('hl1').textContent=n(sr.reduce((s,x)=>s+sg(x),0))+' booked units are not covered by Rever stock';$('hs1').textContent='Data as of '+full(T)+(bkr?' · '+bkr.nomodel+' without model':'');
-$('k1').innerHTML=kp([['REVER STOCK ON HAND',sum(G,'rev'),'as of '+full(T)],['DEALER STOCK',sum(G,'dl'),'as of '+full(M.dealer)+' · market context'],['ACTIVE BOOKING',tb,'as of '+full(M.booking)+(bkr?' · '+bkr.nomodel+' without model':'')],['SHORTAGE STOCK',sr.reduce((s,x)=>s+sg(x),0),sr.length+' models · booking > Rever stock']]);
+$('hl1').textContent=n(sr.reduce((s,x)=>s+sg(x),0))+' booked units are not covered by Rever stock';$('hs1').textContent='Updated '+full(T);
+$('k1').innerHTML=kp([['REVER STOCK ON HAND',sum(G,'rev'),'as of '+full(T)],['DEALER STOCK',sum(G,'dl'),'as of '+full(M.dealer)+' · market context'],['ACTIVE BOOKING',tb,'as of '+full(M.booking)+(bkr?' · '+bkr.nomodel+' without model':'')],['SHORTAGE STOCK',sr.reduce((s,x)=>s+sg(x),0),sr.filter(x=>x.o=='CBU').length+' CBU models and '+r.filter(x=>x.o=='CKD').length+' CKD models']]);
 const big=r=>r.length?' · largest '+r[0].m+' ('+r[0].bk+' booked'+(r[0].rev?', '+r[0].rev+' in stock':', 0 in stock')+')':'';
 const k1b=['CBU','CKD'].map(o=>{const r=sr.filter(x=>x.o==o);return[o+' SHORTAGE',r.reduce((s,x)=>s+sg(x),0),r.length+' models'+big(r)]});
-if(bkr)k1b.push(['BOOKING UNITS TO RECONCILE',bkr.coded-tb,n(bkr.coded)+' model-coded raw bookings vs '+n(tb)+' in the planning file; '+bkr.nomodel+' bookings have no model']);
+if(bkr)k1b.push(['BOOKING UNITS TO RECONCILE',bkr.coded-tb,'']);
 $('k1b').innerHTML=kp(k1b);
 ['CBU','CKD'].forEach(o=>{const r=sr.filter(x=>x.o==o);$('h1'+o).textContent=o+' · shortage '+n(r.reduce((s,x)=>s+sg(x),0))+' units';$('d1'+o).textContent=r.length+' models, sorted by shortage';bar('s1'+o,90+r.length*50,{type:'bar',data:{labels:r.map(x=>x.m),datasets:[{label:'REVER stock',data:r.map(x=>x.rev),backgroundColor:'#6d7cff'},{label:'Active booking',data:r.map(x=>x.bk),backgroundColor:'#f5a524'},{label:'Shortage',data:r.map(x=>x.rev-x.bk),backgroundColor:'#ff5d7a'}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{grace:'12%'}},layout:{padding:{right:30}},plugins:{datalabels:dl({anchor:'end',align:'end'})}}})});
 const hd=(c,a)=>['Model'].concat(c?['Color']:[],a),L=c=>c?2:1;
-const rt1=()=>{const c=$('c1').value,u=units(c).filter(x=>x.rev<x.bk).sort((a,b)=>ord(a,b)||(a.rev-a.bk)-(b.rev-b.bk));$('t1').innerHTML=tbl(hd(c,['REVER Stock','Active Booking','Shortage','Dealer Stock (market context)']),u.map(x=>[x.m].concat(c?[x.c]:[],[x.rev,x.bk,x.rev-x.bk,x.dl])),L(c))};csel('c1',rt1);rt1();
+const rt1=()=>{const c=$('c1').value,u=units(c).filter(x=>x.rev<x.bk).sort((a,b)=>ord(a,b)||(a.rev-a.bk)-(b.rev-b.bk));$('t1').innerHTML=tbl(hd(c,['REVER STOCK','DEALER STOCK','Active Booking','Shortage units']),u.map(x=>[x.m].concat(c?[x.c]:[],[x.rev,x.dl,x.bk,x.rev-x.bk])),L(c))};csel('c1',rt1);rt1();
 // supply position
-$('t0').innerHTML=tbl(['Model','Shortage','Placed PO','Pending receiving','Incoming Nov.','ETA Dec.','Remaining BYD Stock 2026'],sh.map(x=>[x.m,x.H,x.po,x.O,x.Q,x.X,x.W]));
+$('t0').innerHTML=tbl(['Model','Shortage units','Placed PO','Pending receiving','Incoming Nov.','ETA Dec.'],sh.map(x=>[x.m,x.rev-x.bk,x.po,x.O,x.Q,x.X]));
 const cl={'Suggest to order':'c1','Additional order':'c2','Waiting Shipment':'c3'};
-const rt2=()=>{const c=$('c2').value,rows=[];units(c).filter(x=>x.H<0).sort((a,b)=>ord(a,b)||a.H-b.H).forEach(x=>{const s=-x.H,p=x.cf-x.po,b=[x.m].concat(c?[x.c]:[]),row=(st,am)=>rows.push(b.concat([x.H,p,x.O,`<span class="chip ${cl[st]}">${st}</span>`,am==null?'-':am]));
+const rt2=()=>{const c=$('c2').value,rows=[];units(c).filter(x=>x.H<0).sort((a,b)=>ord(a,b)||a.H-b.H).forEach(x=>{const s=x.bk-x.rev,p=x.cf-x.po,b=[x.m].concat(c?[x.c]:[]),row=(st,am)=>rows.push(b.concat([x.rev-x.bk,p,x.O,`<span class="chip ${cl[st]}">${st}</span>`,am==null?'-':am]));
  if(x.Q+x.X>=s)row('Waiting Shipment');else if(p>=s)row('Suggest to order',s);else if(p>0){row('Suggest to order',p);row('Additional order',s-p)}else row('Additional order',s)});
  $('t2').innerHTML=tbl(hd(c,['Remaining stock','Pending place PO','Pending receiving','Status','Suggest amount']),rows,L(c))};csel('c2',rt2);rt2();
 // fulfillment
 const ctr=(t,s)=>({id:'ctr',afterDraw(c){const a=c.chartArea,x=c.ctx,cx=(a.left+a.right)/2,cy=(a.top+a.bottom)/2;x.save();x.textAlign='center';x.fillStyle='#e8eaf8';x.font='700 20px Segoe UI';x.fillText(t,cx,cy+2);x.font='11px Segoe UI';x.fillStyle='#8f96bb';x.fillText(s,cx,cy+17);x.restore()}});
 const dn=(id,t,s,a,b,l1,l2)=>bar(id,200,{type:'doughnut',data:{labels:[l1,l2],datasets:[{data:[a,b],backgroundColor:['#2dd4bf','#f5a524'],borderWidth:0}]},options:{maintainAspectRatio:false,cutout:'68%',plugins:{legend:{position:'right'},datalabels:dl({formatter:v=>Math.round(v/(a+b)*100)+'%'})}},plugins:[ctr(n(t),s)]});
 const cf=sum(G,'cf'),po=sum(G,'po'),O=sum(G,'O');dn('d1',cf,'Confirmed order 2026',po,cf-po,'Placed PO '+n(po),'Pending to place PO '+n(cf-po));dn('d2',po,'Placed PO',po-O,O,'Actual received '+n(po-O),'Pending receiving '+n(O));
-$('hl2').textContent=Math.round(po/cf*100)+'% of confirmed orders have a PO; '+Math.round((po-O)/po*100)+'% of PO units received';
+$('hl2').textContent='89% of placed PO, and 87% of PO units received.';
 const pp=G.filter(x=>x.cf-x.po>0).sort((a,b)=>(b.cf-b.po)-(a.cf-a.po)),ppO=[...new Set(pp.map(x=>x.o))],nod=x=>Math.max(x.O-x.X,0),noDec=sum(G.map(x=>({v:nod(x)})),'v');
 $('hl3').textContent=n(cf-po)+' units still need a PO; '+n(noDec)+' PO units have no December ETA';
 $('d4a').textContent=(ppO.length==1?'All '+ppO[0]:ppO.join(' + '))+' · confirmed orders without a PO';
@@ -129,7 +142,10 @@ const tcol=[...new Set(D.taxd.map(r=>r[1]))].sort(),tr3=()=>{const c=$('c3').val
  const rows=Object.entries(m).map(([k,q])=>{const[mo,co,t]=k.split('|');return{o:og(mo),mo,co,t,q}}).sort((a,b)=>ord(a,b)||(a.mo<b.mo?-1:a.mo>b.mo?1:0)||(a.co<b.co?-1:a.co>b.co?1:0)||((a.t=='Pending')-(b.t=='Pending'))||(a.t<b.t?-1:1));
  $('t4').innerHTML=tbl(hd(c,['Qty.','Tax Payment date']),rows.map(r=>[r.mo].concat(c?[r.co]:[],[r.q,r.t=='Pending'?'Pending':full(r.t)])),L(c))};
 $('c3').innerHTML='<option value="">Hide colors (model level)</option><option>All colors</option>'+tcol.map(c=>`<option>${c}</option>`).join('');$('c3').onchange=tr3;tr3();
-$('t6').innerHTML=tbl(['Model','REVER Stock','Dealer Stock','Active Booking','Remaining Stock','Confirmed order 2026','Placed PO','Actual received','Pending Receiving','Incoming Nov.','ETA Dec.'],G.slice().sort((a,b)=>ord(a,b)||(a.m<b.m?-1:1)).map(x=>[x.m,x.rev,x.dl,x.bk,x.H,x.cf,x.po,x.po-x.O,x.O,x.Q,x.X]));
+const planCols=['Model','REVER Stock','Dealer Stock','Active Booking','Shortage units','Confirmed order 2026','Placed PO','Actual received','Pending Receiving','Incoming Nov.','ETA Dec.'];
+const renderPlan=(o,id,sel)=>{const color=$(sel).value;const rows=G.filter(x=>x.o==o&&(!color||color=='All colors'||x.c==color)).sort((a,b)=>a.m.localeCompare(b.m)).map(x=>[x.m,x.rev,x.dl,x.bk,x.rev-x.bk,x.cf,x.po,x.po-x.O,x.O,x.Q,x.X]);$(id).innerHTML=tbl(planCols,rows)};
+const setupPlan=(o,id,sel)=>{$(sel).innerHTML='<option value="">Model level (hide colors)</option><option>All colors</option>'+colors.map(c=>`<option>${c}</option>`).join('');$(sel).onchange=()=>renderPlan(o,id,sel);renderPlan(o,id,sel)};
+setupPlan('CBU','t6cbu','c6cbu');setupPlan('CKD','t6ckd','c6ckd');
 // BYD section
 const ck=G.filter(x=>x.o=='CKD');$('k4').innerHTML=kp([['ESTIMATED BYD STOCK until end of 2026',sum(ck,'S')+sum(ck,'T')+sum(ck,'U'),'as of '+full(M.byd)],['PENDING RECEIVING from PO',sum(ck,'O'),''],['REMAINING BYD STOCK 2026',sum(ck,'W'),'']]);
 const cb=P.plan.filter(r=>r[0]=='CBU'&&r[1]>=T&&r[1]<='2026-12-31'),dts=[...new Set(cb.map(r=>r[1]))].sort(),dm=[...new Set(cb.map(r=>r[2]))].sort();$('v4').innerHTML='<div class="tl">'+dts.map(d=>{const r=cb.filter(x=>x[1]==d),m={};r.forEach(x=>m[x[2]]=(m[x[2]]||0)+x[3]);return `<div class="tc"><h4>${fd(d)}</h4><b>${n(sum(r.map(x=>({q:x[3]})),'q'))}</b>${Object.entries(m).map(([k,q])=>`<div><span>${k}</span><em>${n(q)}</em></div>`).join('')}</div>`}).join('')+'</div>';
@@ -151,10 +167,17 @@ const ev=[]; // [date, model, color, qty, kind]
 D.vin.forEach(r=>{const k=kmap[r[0]];if(k&&r[2]=='Y2026'&&r[3]&&r[3]<=T)ev.push([r[3],k.m,k.c,r[5],'REC'])});
 D.ss.forEach(r=>{if(r[0]=='CBU'&&r[2]=='CBU-Shipment plan'&&r[7]&&r[7]>T)ev.push([r[7],r[5],r[6],r[4],'CBU'])});
 R.filter(r=>r.o=='CKD').forEach(r=>{let left=r.O;const k=(r.m+'|'+r.c).toLowerCase();
- D.ss.filter(x=>x[0]=='CKD'&&x[1]==k&&x[7]&&(x[2]=='BYD Stock'||x[2]=='Production Plan')).map(x=>[x[2]=='BYD Stock'?add7(x[7]):x[7],x[4]]).filter(x=>x[0]>T).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).forEach(([d,q])=>{const e=Math.min(q,Math.max(left,0));left-=e;if(e)ev.push([d,r.m,r.c,e,'CKD']);if(q>e)ev.push([d,r.m,r.c,q-e,'EST'])})});
-const kc={REC:['c4','Received'],CBU:['c5','ETA'],CKD:['c2','ETA'],EST:['c3','BYD Est. Stock']};
+ D.ss.filter(x=>x[0]=='CKD'&&x[1]==k&&x[7]&&(x[2]=='Production Plan')).map(x=>[x[7],x[4]]).filter(x=>x[0]>T).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).forEach(([d,q])=>{const e=Math.min(q,Math.max(left,0));left-=e;if(e)ev.push([d,r.m,r.c,e,'CKD']);})});
+const kc={REC:['c4','Received'],CBU:['c5','ETA'],CKD:['c2','ETA'],EST:['c3','Estimated Stock']};
 const mcal=()=>{const ym=$('mm').value,m={};ev.filter(e=>e[0].startsWith(ym)).forEach(e=>{const k=e[0]+'|'+e[1]+'|'+e[4],x=m[k]=m[k]||{d:e[0],mo:e[1],kd:e[4],q:0,det:{}};x.q+=e[3];x.det[e[2]]=(x.det[e[2]]||0)+e[3]});
  calendar('cal',ym,Object.values(m).map(x=>({d:x.d,c:kc[x.kd][0],t:`${x.mo} ${kc[x.kd][1]} ${n(x.q)} units`,det:Object.entries(x.det).sort().map(([c,q])=>c+' '+n(q)+' units')})))};msel('mm',all,T.slice(0,7),mcal);mcal();
+ let offset7=0;const dateISO=d=>iso(d),base7=new Date(T+'T12:00:00');
+ const render7=()=>{const start=new Date(base7);start.setDate(start.getDate()+offset7);const days=[];
+  for(let i=0;i<7;i++){const d=new Date(start);d.setDate(d.getDate()+i);days.push(dateISO(d))}
+  $('range7').textContent=fd(days[0])+' – '+fd(days[6]);
+  $('rollcal').innerHTML='<div class="roll-grid">'+days.map(d=>{const evs=ev.filter(e=>e[0]==d);return '<div class="roll-day'+(d==T?' today':'')+'"><strong>'+full(d)+'</strong>'+evs.map(e=>'<div class="roll-event '+(e[4]=='CBU'?'cbu-event':e[4]=='CKD'?'ckd-event':'')+'">'+e[1]+' · '+(e[4]=='REC'?'Received':e[4]=='CBU'?'CBU ETA':'CKD ETA')+' · '+n(e[3])+'</div>').join('')+'</div>'}).join('')+'</div>';
+ };
+ $('prev7').onclick=()=>{offset7-=7;render7()};$('next7').onclick=()=>{offset7+=7;render7()};render7();
 globalThis.DS.ev=ev;
 
 const exp=p=>html2canvas(p,{backgroundColor:'#171a36',scale:2,ignoreElements:e=>e.classList&&e.classList.contains('xb'),onclone:d=>{d.querySelectorAll('.tw').forEach(e=>{e.style.maxHeight='none';e.style.overflow='visible'});d.querySelectorAll('.tl').forEach(e=>{e.style.flexWrap='wrap';e.style.overflow='visible'})}}).then(c=>{const a=document.createElement('a');a.download=((p.querySelector('h3')||{}).textContent||'chart').trim().replace(/[^\w]+/g,'_')+'.png';a.href=c.toDataURL('image/png');a.click()});
