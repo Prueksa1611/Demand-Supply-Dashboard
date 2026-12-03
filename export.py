@@ -40,6 +40,7 @@ vin = [[r.k, r.per, r.year, iso(r.eta), iso(r.tax), int(r.n)] for r in g.itertup
 # Summary shipment: CBU shipment plan (ETA), CKD production plan (production date), BYD stock
 s = x.parse('Summary shipment', usecols='A:I')
 s.columns = ['org', 'model', 'color', 'type', 'etd', 'prod', 'eta', 'qty', 'grid']
+s = s[s['model'].notna() & s['qty'].notna()]  # skip empty rows at the bottom of the sheet
 ss = [[r.org, key(r.model, r.color), r.type, iso(r.grid), int(r.qty), r.model, r.color, iso(r.eta)] for r in s.itertuples()]
 
 # Sales Contract -> Open LC rows (model, color, qty, CRM PO, period, status, Open LC70%/DLC100% date)
@@ -52,7 +53,9 @@ lc = [[r[0], r[1], int(r[2]), r[3], r[4], r[5] if isinstance(r[5], str) else '',
 dlr = x.parse('DLRs Stock'); bk = bk0
 meta = {'dealer': iso(dt(dlr['ALLOCATION DATE']).max()), 'booking': iso(dt(bk['Booking date']).max()), 'byd': iso(dt(s[s['type'].eq('BYD Stock')]['eta']).min())}  # date of the BYD stock rows
 bkraw = {'total': int(len(bk)), 'coded': int(bk['Model'].notna().sum()), 'nomodel': int(bk['Model'].isna().sum())}  # raw booking rows
-data = {'meta': meta, 'bkraw': bkraw, 'q3': iso(top.iloc[2, 16]), 'r3': iso(top.iloc[2, 17]), 'maxEta': iso(sh['eta'].max()),
+hd = {k: iso(top.iloc[2, c]) for k, c in dict(p3=15, q3=16, r3=17, s3=18, t3=19, u3=20, x3=23).items()}  # header dates in row 3 of Calculated
+d3 = {k: iso(top.iloc[2, i]) for k, i in dict(P=15, Q=16, R=17, T=19, U=20, V=21, X=23, Y=24, Z=25).items()}  # row-3 date cells of Calculated
+data = {'meta': meta, 'd3': d3, 'hd': hd, 'bkraw': bkraw, 'q3': iso(top.iloc[2, 16]), 'r3': iso(top.iloc[2, 17]), 'maxEta': iso(sh['eta'].max()),
         'calc': calc, 'ship': ship, 'vin': vin, 'ss': ss, 'lc': lc, 'taxd': taxd}
 def clean(o):  # NaN is not valid JSON (browsers reject it) -> null
     if isinstance(o, float) and o != o: return None
