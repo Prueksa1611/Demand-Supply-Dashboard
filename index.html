@@ -6,7 +6,7 @@
 @font-face{font-family:"DB Heavent";font-weight:400;src:local("DB Heavent"),local("DBHeavent"),url("fonts/DBHeavent.woff2") format("woff2"),url("fonts/DBHeavent.ttf") format("truetype")}
 @font-face{font-family:"DB Heavent";font-weight:700;src:local("DB Heavent Bd"),local("DBHeavent-Bold"),local("DB Heavent Bold"),url("fonts/DBHeavent-Bold.woff2") format("woff2"),url("fonts/DBHeavent-Bold.ttf") format("truetype")}
 :root{--navy:#002841;--grey:#555F78;--lg:#D1D1D1;--yel:#B3AA28;--grn:#004132;--red:#872832;--ink:#1a1a1a;--mut:#5a6070;--line:#d7dbe2}
-*{box-sizing:border-box}body{margin:0;background:#f2f4f7;color:var(--ink);font:17px/1.35 "DB Heavent",Tahoma,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.35 "DB Heavent",Tahoma,sans-serif}
 .wrap{max-width:1500px;margin:auto;padding:0 24px 50px}
 header{background:var(--navy);color:#fff}header .in{max-width:1500px;margin:auto;padding:22px 24px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 h1{margin:0;font-size:34px;letter-spacing:.5px}.sub{font-size:13px;letter-spacing:1px;opacity:.85;margin-top:4px}.upd{background:#fff;color:var(--navy);font-weight:700;padding:7px 16px;border-radius:6px;font-size:13px}
@@ -36,13 +36,14 @@ select,button{font-family:inherit;font-size:15px;border:1px solid var(--line);bo
 .wk tr:nth-child(1) th:first-child,.wk tr:nth-child(1) th:nth-child(2){z-index:6;background:var(--navy)}
 .wk tr.tot td:first-child,.wk tr.tot td:nth-child(2){background:#e3e7ee}
 #pw{max-height:560px}
+.big3{grid-template-columns:repeat(3,1fr)}@media(max-width:900px){.big3{grid-template-columns:1fr}}.bc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;min-height:190px}.bc b{display:block;font-size:68px;line-height:1.05;font-weight:800}.bc h4{font-size:21px;margin:10px 0 8px;color:#111}.bc p{margin:0;color:var(--mut);font-size:16px}
 .src{font-size:11px;color:var(--mut);margin-top:6px}
 </style></head>
 <body>
 <header><div class="in"><div><h1>DEMAND &amp; SUPPLY DASHBOARD</h1><div class="sub">STOCK POSITION · SUPPLY POSITION · FULFILLMENT &amp; OPERATION · BYD SHIPMENT &amp; PRODUCTION PLAN</div></div><div class="upd" id="upd">Loading… (build 03Dec-v4)</div></div></header>
 <div id="pop" onclick="this.classList.remove('on')"></div>
 <div class="wrap">
-<div class="bar">STOCK POSITION</div><p class="hl" id="hl1"></p><div class="kpis" id="k1"></div>
+<div class="bar">STOCK POSITION</div><p class="hl" id="hl1"></p><div class="kpis" id="k1"></div><div class="kpis big3" id="k1b"></div>
 <div class="g2"><div class="panel"><h3 id="h1CBU"></h3><p class="d" id="d1CBU"></p><div><canvas id="s1CBU"></canvas></div></div><div class="panel"><h3 id="h1CKD"></h3><p class="d" id="d1CKD"></p><div><canvas id="s1CKD"></canvas></div></div></div>
 <div class="panel"><h3>SHORTAGE STOCK DETAILS</h3><p class="d">Models where Active Booking is higher than REVER STOCK + DEALER STOCK.</p><div class="row"><label>Color <select id="c1"></select></label></div><div id="t1"></div></div>
 
@@ -130,6 +131,11 @@ $('upd').textContent='Data update as of '+full(T);
 const sr=G.filter(x=>sg(x)>0).sort((a,b)=>ord(a,b)||sg(b)-sg(a)),shortage=sum(sr.map(x=>({v:sg(x)})),'v');
 $('hl1').textContent=sr.length?n(shortage)+' booked units are not covered by REVER STOCK and DEALER STOCK ('+sr.length+' models)':'REVER STOCK and DEALER STOCK cover all active bookings';
 $('k1').innerHTML=kp([['REVER STOCK ON HAND',sum(G,'rev'),'as of '+full(T)],['DEALER STOCK',sum(G,'dl'),'as of '+full(M.dealer)],['ACTIVE BOOKING',sum(G,'bk'),'as of '+full(M.booking)],['SHORTAGE STOCK',shortage,sr.filter(x=>x.o=='CBU').length+' CBU models and '+sr.filter(x=>x.o=='CKD').length+' CKD models']]);
+
+{const tot=sum(G,'rev')+sum(G,'dl'),bk=sum(G,'bk'),cs=R.filter(x=>x.bk>x.F).map(x=>({x,s:x.bk-x.F})).sort((a,b)=>b.s-a.s),cu=cs.reduce((a,y)=>a+y.s,0);
+$('k1b').innerHTML=`<div class="bc"><b style="color:${GRN}">${n(tot)}</b><h4>Total stock (Rever + dealer)</h4><p>${tot?Math.round(sum(G,'dl')/tot*100):0}% of sellable stock sits with dealers</p></div>
+<div class="bc"><b style="color:${NAVY}">${n(tot-bk)}</b><h4>Free stock after active booking</h4><p>Total stock ${n(tot)} less active booking ${n(bk)}</p></div>
+<div class="bc"><b style="color:${RED}">${n(cu)}</b><h4>Shortage at colour level</h4><p>${cs.length} model-colour lines short${cs.length?'; '+n(cs[0].s)+' units in '+cs[0].x.m+' '+cs[0].x.c:''}</p></div>`}
 ['CBU','CKD'].forEach(o=>{const r=sr.filter(x=>x.o==o);$('h1'+o).textContent=o+' · shortage '+n(r.reduce((s,x)=>s+sg(x),0))+' units';$('d1'+o).textContent=r.length+' models, sorted by shortage';
  bar('s1'+o,90+r.length*52,{type:'bar',data:{labels:r.map(x=>x.m),datasets:[{label:'REVER stock',data:r.map(x=>x.rev),backgroundColor:NAVY},{label:'Dealer stock',data:r.map(x=>x.dl),backgroundColor:GREY},{label:'Active booking',data:r.map(x=>x.bk),backgroundColor:YEL},{label:'Shortage',data:r.map(sg),backgroundColor:RED}]},options:{indexAxis:'y',layout:{padding:{right:30}},plugins:{datalabels:dl({anchor:'end',align:'end'})}}})});
 const rt1=()=>{const c=$('c1').value,u=units(c).filter(x=>sg(x)>0).sort((a,b)=>ord(a,b)||sg(b)-sg(a));$('t1').innerHTML=tbl(hd(c,['REVER STOCK','DEALER STOCK','Active Booking','Shortage units']),u.map(x=>[x.m].concat(c?[x.c]:[],[x.rev,x.dl,x.bk,sg(x)])),L(c))};csel('c1',rt1);rt1();
