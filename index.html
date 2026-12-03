@@ -37,7 +37,7 @@ select,button{font-family:inherit;font-size:15px;border:1px solid var(--line);bo
 .wk tr.tot td:first-child,.wk tr.tot td:nth-child(2){background:#e3e7ee}
 #pw{max-height:560px}
 .big3{grid-template-columns:repeat(3,1fr)}@media(max-width:900px){.big3{grid-template-columns:1fr}}.bc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;min-height:190px}.bc b{display:block;font-size:68px;line-height:1.05;font-weight:800}.bc h4{font-size:21px;margin:10px 0 8px;color:#111}.bc p{margin:0;color:var(--mut);font-size:16px}
-.bar.sm{font-size:20px;margin:22px 0 12px}.src{font-size:11px;color:var(--mut);margin-top:6px}
+.bar.sm{font-size:20px;margin:22px 0 12px}h2.plain{font-size:24px;color:var(--navy);margin:26px 0 6px;font-weight:800}.rd{color:#c00000;font-weight:700}.src{font-size:11px;color:var(--mut);margin-top:6px}
 </style></head>
 <body>
 <header><div class="in"><div><h1>DEMAND &amp; SUPPLY DASHBOARD</h1><div class="sub">STOCK POSITION · SUPPLY POSITION · FULFILLMENT &amp; OPERATION · BYD SHIPMENT &amp; PRODUCTION PLAN</div></div><div class="upd" id="upd">Loading… (build 03Dec-v4)</div></div></header>
@@ -46,9 +46,9 @@ select,button{font-family:inherit;font-size:15px;border:1px solid var(--line);bo
 <div class="bar">STOCK POSITION</div><p class="hl" id="hl1"></p><div class="kpis" id="k1"></div><div class="kpis big3" id="k1b"></div>
 <div class="g2"><div class="panel"><h3 id="h1CBU"></h3><p class="d" id="d1CBU"></p><div><canvas id="s1CBU"></canvas></div></div><div class="panel"><h3 id="h1CKD"></h3><p class="d" id="d1CKD"></p><div><canvas id="s1CKD"></canvas></div></div></div>
 <div class="panel"><h3>SHORTAGE STOCK DETAILS</h3><p class="d">Models where Active Booking is higher than REVER STOCK + DEALER STOCK.</p><div class="row"><label>Color <select id="c1"></select></label></div><div id="t1"></div></div>
-<div class="bar sm">STOCK POSITION BY MODEL: REVER + DEALER STOCK VS ACTIVE BOOKING</div>
+<h2 class="plain">REVER + DEALER STOCK VS ACTIVE BOOKING</h2>
 <div class="g2"><div class="panel"><h3 id="h2CKD"></h3><p class="d">Models with active booking, sorted by booking</p><div><canvas id="s2CKD"></canvas></div></div><div class="panel"><h3 id="h2CBU"></h3><p class="d">Models with active booking, sorted by booking</p><div><canvas id="s2CBU"></canvas></div></div></div>
-<div class="bar sm" id="dsh"></div><p class="hl" id="dsd" style="line-height:1.7"></p>
+<h2 class="plain" id="dsh"></h2><p class="d" id="dsd"></p>
 <div class="g2"><div class="panel"><h3 id="h3CKD"></h3><p class="d" id="d3CKD"></p><div><canvas id="s3CKD"></canvas></div></div><div class="panel"><h3 id="h3CBU"></h3><p class="d" id="d3CBU"></p><div><canvas id="s3CBU"></canvas></div></div></div>
 
 <div class="bar">SUPPLY POSITION</div>
@@ -63,7 +63,7 @@ select,button{font-family:inherit;font-size:15px;border:1px solid var(--line);bo
 <div class="g2"><div class="panel"><h3>Pending to place PO by model</h3><p class="d" id="d4a"></p><div><canvas id="s4a"></canvas></div></div><div class="panel"><h3>Pending receiving by model: ETA coverage</h3><p class="d" id="d4b"></p><div><canvas id="s4b"></canvas></div></div></div>
 <div class="panel"><h3>SUPPLY RECEIVING PROGRESS</h3><p class="note">Plan, not confirmed inbound. ETA is calculated from the shipment / production plan.</p><div class="row"><button id="rprev">← Previous 7 days</button><button id="rnext">Next 7 days →</button><b id="rrange"></b></div><h4>CBU</h4><div id="rc1"></div><h4 style="margin-top:14px">CKD</h4><div id="rc2"></div></div>
 <div class="bar sm" id="dyh"></div>
-<div class="g2"><div class="panel"><h3 id="dyt0"></h3><p class="d" id="dyd0"></p><div><canvas id="dy0"></canvas></div></div><div class="panel"><h3 id="dyt1"></h3><p class="d" id="dyd1"></p><div><canvas id="dy1"></canvas></div></div><div class="panel"><h3 id="dyt2"></h3><p class="d" id="dyd2"></p><div><canvas id="dy2"></canvas></div></div><div class="panel"><h3 id="dyt3"></h3><p class="d" id="dyd3"></p><div><canvas id="dy3"></canvas></div></div></div>
+<div class="g2"><div class="panel"><h3 id="dyt0"></h3><p class="d" id="dyd0"></p><div><canvas id="dy0"></canvas></div></div><div class="panel"><h3 id="dyt1"></h3><p class="d" id="dyd1"></p><div><canvas id="dy1"></canvas></div></div></div>
 <div class="panel"><h3>PENDING OPEN LC</h3><div class="row"><label>Month <select id="lm"></select></label></div><div id="lcal" style="margin-bottom:12px"></div><div id="t3"></div></div>
 <div class="panel"><h3>PENDING TAX PAYMENT</h3><div class="tax"><div><h3>CBU</h3><div class="row"><label>Color <select id="taxcbu"></select></label></div><div id="taxcbut"></div></div><div><h3>CKD</h3><div class="row"><label>Color <select id="taxckd"></select></label></div><div id="taxckdt"></div></div></div></div>
 <div class="panel"><h3>DEMAND &amp; SUPPLY PLANNING</h3><div class="row"><label>Origin <select id="po"><option value="">All origins</option><option>CBU</option><option>CKD</option></select></label><label>Color <select id="pc"></select></label></div><div id="t6"></div></div>
@@ -71,7 +71,7 @@ select,button{font-family:inherit;font-size:15px;border:1px solid var(--line);bo
 <div class="bar">BYD SHIPMENT &amp; PRODUCTION PLAN</div>
 <h3>CBU-Import</h3><div class="kpis" id="k4cbu"></div><div class="panel"><h3>CBU SHIPMENT PLAN</h3><p class="note">Plan, not confirmed inbound.</p><div id="v4"></div></div>
 <h3 style="margin-top:22px">CKD-Local Production</h3><div class="kpis" id="k4"></div>
-<div class="g2"><div class="panel"><h3>Estimated BYD Stock until end of 2026 vs Pending Receiving from PO</h3><p class="d">CKD, by model. Plan, not confirmed.</p><div><canvas id="b1"></canvas></div></div><div class="panel"><h3>Remaining BYD Stock 2026</h3><p class="note" id="b2n"></p><div><canvas id="b2"></canvas></div></div></div>
+<div class="g2"><div class="panel"><h3>Estimated BYD Stock until end of 2026 vs Pending Receiving from PO</h3><p class="d">CKD, by model. Plan, not confirmed.</p><div><canvas id="b1"></canvas></div></div><div class="panel"><h3>Remaining BYD Stock 2026</h3><p class="d" id="b2n"></p><div><canvas id="b2"></canvas></div></div></div>
 <div class="panel"><h3>Estimated Arrival Date of CKD</h3><p class="note">ETA is a calculated schedule, not BYD confirmed.</p><div id="ckdeta"></div></div>
 <div class="panel"><h3>CKD Production Plan · Monthly Comparison</h3><p class="note">Plan, not confirmed inbound.</p><div><canvas id="pm"></canvas></div></div>
 <div class="panel"><h3>Summary Production Plan by week of each month</h3><div id="pw" class="tw"></div></div>
@@ -152,7 +152,7 @@ $('k1b').innerHTML=`<div class="bc"><b style="color:${GRN}">${n(tot)}</b><h4>Tot
 {const tot=sum(G,'rev')+sum(G,'dl'),rv=sum(G,'rev'),dd=sum(G,'dl'),P=(a,b)=>b?Math.round(a/b*100):0,sh=o=>{const g=G.filter(x=>x.o==o);return P(sum(g,'dl'),sum(g,'rev')+sum(g,'dl'))};
 const dOnly=G.filter(x=>x.rev==0&&x.dl>0).sort((a,b)=>b.dl-a.dl),rOnly=G.filter(x=>x.dl==0&&x.rev>0).sort((a,b)=>b.rev-a.rev),lst=(a,k)=>a.length?a.map(x=>x.m+' '+n(x[k])).join(', '):'none';
 $('dsh').textContent=P(dd,tot)+'% of stock sits with dealers: '+n(dd)+' dealer vs '+n(rv)+' Rever';
-$('dsd').innerHTML='Total stock '+n(tot)+' units: '+n(dd)+' units ('+P(dd,tot)+'%) are at dealers and '+n(rv)+' units are at Rever. Dealers hold '+sh('CBU')+'% of CBU stock and '+sh('CKD')+'% of CKD stock.<br>Models with all stock at dealers (Rever = 0): '+lst(dOnly,'dl')+'.<br>Models with all stock at Rever (dealer = 0): '+lst(rOnly,'rev')+'.';
+$('dsd').textContent='Total stock '+n(tot)+' units: '+n(dd)+' units ('+P(dd,tot)+'%) are at dealers and '+n(rv)+' units are at Rever. Dealers hold '+sh('CBU')+'% of CBU stock and '+sh('CKD')+'% of CKD stock.';
 ['CKD','CBU'].forEach(o=>{const r=G.filter(x=>x.o==o&&x.F>0).sort((a,b)=>b.dl-a.dl),g=G.filter(x=>x.o==o);$('h3'+o).textContent=o+' · Rever '+n(sum(g,'rev'))+' vs dealer '+n(sum(g,'dl'));$('d3'+o).textContent='Dealer share '+sh(o)+'% · Rever and dealer stock as of '+full(M.dealer);
  bar('s3'+o,110+r.length*42,{type:'bar',data:{labels:r.map(x=>x.m),datasets:[{label:'REVER stock',data:r.map(x=>x.rev),backgroundColor:NAVY},{label:'Dealers stock',data:r.map(x=>x.dl),backgroundColor:GRN}]},options:{indexAxis:'y',layout:{padding:{right:36}},scales:{y:{ticks:{autoSkip:false}}},plugins:{datalabels:dl({anchor:'end',align:'end',formatter:v=>n(v)})}}})})}
 const rt1=()=>{const c=$('c1').value,u=units(c).filter(x=>sg(x)>0).sort((a,b)=>a.m.localeCompare(b.m)||sg(b)-sg(a));$('t1').innerHTML=tbl(hd(c,['REVER STOCK','DEALER STOCK','Active Booking','Shortage units']),u.map(x=>[x.m].concat(c?[x.c]:[],[x.rev,x.dl,x.bk,sg(x)])),L(c))};csel('c1',rt1);rt1();
@@ -194,13 +194,15 @@ let off=0;const wk=()=>{const s=new Date(T+'T12:00:00');s.setDate(s.getDate()+of
 $('rprev').onclick=()=>{off-=7;wk()};$('rnext').onclick=()=>{off+=7;wk()};wk();
 
 {const ma=(ym,k)=>{let y=+ym.slice(0,4),m=+ym.slice(5,7)+k;while(m>12){m-=12;y++}return y+'-'+String(m).padStart(2,'0')};
-const ms=[0,1,2,3].map(k=>ma(T.slice(0,7),k));let head='';
-ms.forEach((ym,i)=>{const day={},rc={};ev.forEach(e=>{if(!e[0].startsWith(ym))return;day[e[0]]=(day[e[0]]||0)+e[3];if(e[4]=='REC')rc[e[0]]=1});
- const ds=Object.keys(day).sort(),plan=ds.reduce((a,d)=>a+(rc[d]?0:day[d]),0),got=ds.reduce((a,d)=>a+(rc[d]?day[d]:0),0),nm=D0(ym+'-01').toLocaleDateString('en-GB',{month:'long'});
+const ms=[0,1].map(k=>ma(T.slice(0,7),k));let head='';
+ms.forEach((ym,i)=>{const day={},rc={},A={cp:{},kp:{},cr:{},kr:{}};
+ ev.forEach(e=>{if(!e[0].startsWith(ym))return;const d=e[0],o=e[4]=='REC'?(og[String(e[1]).toLowerCase()]||'CKD'):e[4],key=(o=='CBU'?'c':'k')+(e[4]=='REC'?'r':'p');day[d]=(day[d]||0)+e[3];A[key][d]=(A[key][d]||0)+e[3];if(e[4]=='REC')rc[d]=1});
+ const ds=Object.keys(day).sort(),plan=ds.reduce((a,d)=>a+(A.cp[d]||0)+(A.kp[d]||0),0),got=ds.reduce((a,d)=>a+(A.cr[d]||0)+(A.kr[d]||0),0),nm=D0(ym+'-01').toLocaleDateString('en-GB',{month:'long'});
  $('dyt'+i).textContent=nm+' · '+n(plan)+' units';
  $('dyd'+i).textContent=i==0?'Received in '+mon(ym+'-01')+' so far '+n(got)+' · incoming '+n(plan)+' (CBU shipment plan / CKD production plan, by date)':'CBU shipment plan / CKD production plan, by date';
- if(i==0){const top=ds.filter(d=>!rc[d]).sort((a,b)=>day[b]-day[a]).slice(0,3).sort(),tn=top.map(d=>+d.slice(8)),txt=tn.length>1?tn.slice(0,-1).join(', ')+' and '+tn[tn.length-1]:tn.join('');head=n(plan)+' units scheduled for '+nm+(tn.length?', peaking on '+txt+' '+mon(ym+'-01'):'')}
- bar('dy'+i,260,{type:'bar',data:{labels:ds.map(d=>d.slice(8)+' '+mon(d)),datasets:[{data:ds.map(d=>day[d]),backgroundColor:ds.map(d=>rc[d]?GREY:GRN)}]},options:{layout:{padding:{top:22}},plugins:{legend:{display:false},datalabels:dl({anchor:'end',align:'end'})}}})});
+ if(i==0){const pd=d=>(A.cp[d]||0)+(A.kp[d]||0),top=ds.filter(d=>pd(d)>0).sort((a,b)=>pd(b)-pd(a)).slice(0,3).sort(),tn=top.map(d=>+d.slice(8)),txt=tn.length>1?tn.slice(0,-1).join(', ')+' and '+tn[tn.length-1]:tn.join('');head=n(plan)+' units scheduled for '+nm+(tn.length?', peaking on '+txt+' '+mon(ym+'-01'):'')}
+ const ser=(l,k,c)=>({label:l,data:ds.map(d=>A[k][d]||0),backgroundColor:c,stack:'s',datalabels:{display:false}});
+ bar('dy'+i,300,{type:'bar',data:{labels:ds.map(d=>d.slice(8)+' '+mon(d)),datasets:[ser('CBU planned','cp',NAVY),ser('CKD planned','kp',GRN),ser('CBU received','cr','#7a9bb5'),ser('CKD received','kr','#8fb3a5'),{type:'line',label:'Total',data:ds.map(d=>day[d]),borderWidth:0,pointRadius:0,pointHoverRadius:0,showLine:false,datalabels:{display:ctx=>ctx.dataset.data[ctx.dataIndex]>0,anchor:'end',align:'top',color:'#1a1a1a',font:{size:11,weight:700},formatter:v=>n(v)}}]},options:{layout:{padding:{top:22}},scales:{x:{stacked:true},y:{stacked:true}},plugins:{legend:{labels:{filter:it=>it.text!='Total'}}}}})});
 $('dyh').textContent=head}
 // calendar
 const calendar=(id,ym,items)=>{const[y,m]=ym.split('-').map(Number);let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="h">${d}</div>`).join('')+'<div></div>'.repeat(new Date(y,m-1,1).getDay());
@@ -234,7 +236,7 @@ $('k4').innerHTML=kp([['PLACED PO (CKD)',sum(ckd,'po'),'Updated '+full(T)],['PEN
 
 {const m1=ckd.filter(x=>x.EST>0||x.O>0).sort((a,b)=>b.EST-a.EST),m2=ckd.filter(x=>x.REM>0).sort((a,b)=>b.REM-a.REM);
 bar('b1',110+m1.length*46,{type:'bar',data:{labels:m1.map(x=>x.m),datasets:[{label:'Estimated BYD stock until end of 2026',data:m1.map(x=>x.EST),backgroundColor:YEL},{label:'Pending receiving from PO',data:m1.map(x=>x.O),backgroundColor:RED}]},options:{indexAxis:'y',layout:{padding:{right:36}},scales:{y:{ticks:{autoSkip:false}}},plugins:{datalabels:dl({anchor:'end',align:'end'})}}});
-$('b2n').textContent='Expected additional order '+n(sum(m2,'REM'))+' units';
+$('b2n').innerHTML='After deducting pending receiving from PO, <span class="rd">expected additional '+n(sum(m2,'REM'))+' units of '+m2.length+' models.</span>';
 bar('b2',110+m2.length*46,{type:'bar',data:{labels:m2.map(x=>x.m),datasets:[{label:'Remaining BYD Stock 2026',data:m2.map(x=>x.REM),backgroundColor:GRN}]},options:{indexAxis:'y',layout:{padding:{right:36}},scales:{y:{ticks:{autoSkip:false}}},plugins:{legend:{display:false},datalabels:dl({anchor:'end',align:'end'})}}})}
 const cardList=(id,list)=>{const dates=[...new Set(list.map(x=>x.d))].sort();$(id).innerHTML='<div class="tl">'+dates.map(d=>{const rows=list.filter(x=>x.d==d);return `<div class="tc"><h4>${fd(d)}</h4><b>${n(rows.reduce((a,x)=>a+x.q,0))}</b>${rows.map(x=>`<div class="m" onclick="var s=this.nextElementSibling;s.style.display=s.style.display=='block'?'none':'block'"><span>${x.mo}</span><span>${n(x.q)}</span></div><div class="cl">${Object.entries(x.det).sort().map(([c,q])=>`<div><span>${c}</span><span>${n(q)}</span></div>`).join('')}</div>`).join('')}</div>`}).join('')+'</div>'};
 cardList('v4',grpEv(ev.filter(e=>e[4]=='CBU')));cardList('ckdeta',grpEv(ev.filter(e=>e[4]=='CKD')));
