@@ -51,10 +51,10 @@ lc = [[r[0], r[1], int(r[2]), r[3], r[4], r[5] if isinstance(r[5], str) else '',
 
 # Source dates
 dlr = x.parse('DLRs Stock'); bk = bk0
-meta = {'dealer': iso(dt(dlr['ALLOCATION DATE']).max()), 'booking': iso(dt(bk['Booking date']).max()), 'byd': iso(dt(s[s['type'].eq('BYD Stock')]['eta']).min())}  # date of the BYD stock rows
+meta = {'dealer': iso(dt(dlr['ALLOCATION DATE']).max()), 'booking': iso(dt(bk['Booking date']).max()), 'byd': iso(dt(s[s['type'].eq('BYD Stock')]['eta']).max())}  # date of the BYD stock rows
 bkraw = {'total': int(len(bk)), 'coded': int(bk['Model'].notna().sum()), 'nomodel': int(bk['Model'].isna().sum())}  # raw booking rows
 hd = {k: iso(top.iloc[2, c]) for k, c in dict(p3=15, q3=16, r3=17, s3=18, t3=19, u3=20, x3=23).items()}  # header dates in row 3 of Calculated
-d3 = {k: iso(top.iloc[2, i]) for k, i in dict(P=15, Q=16, R=17, T=19, U=20, V=21, X=23, Y=24, Z=25).items()}  # row-3 date cells of Calculated
+d3 = {k: iso(top.iloc[2, i]) for k, i in dict(P=15, Q=16, R=17, T=19, W=22, X=23, Y=24).items()}  # row-3 date cells of Calculated
 data = {'meta': meta, 'd3': d3, 'hd': hd, 'bkraw': bkraw, 'q3': iso(top.iloc[2, 16]), 'r3': iso(top.iloc[2, 17]), 'maxEta': iso(sh['eta'].max()),
         'calc': calc, 'ship': ship, 'vin': vin, 'ss': ss, 'lc': lc, 'taxd': taxd}
 def clean(o):  # NaN is not valid JSON (browsers reject it) -> null
