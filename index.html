@@ -29,15 +29,15 @@ select,button{font:inherit;border:1px solid var(--line);border-radius:6px;paddin
 #pop{position:fixed;inset:0;display:none;background:rgba(0,0,0,.45);align-items:center;justify-content:center;z-index:50}#pop.on{display:flex}#pop>div{background:#fff;border-radius:12px;padding:18px 24px;min-width:260px;line-height:1.8}
 .wk th,.wk td{text-align:center}.wk td.l,.wk th.l{text-align:left}.wk .mt{background:#e5e8ee;font-weight:800}.wk .gt{background:var(--navy);color:#fff;font-weight:800}
 .wk{border-collapse:separate;border-spacing:0}.wk th{position:sticky;top:0;z-index:3}.wk tr:nth-child(2) th{top:33px}
-.wk th:first-child,.wk td:first-child{position:sticky;left:0;min-width:235px;max-width:235px;z-index:4;background:#fff;border-right:1px solid var(--line)}
-.wk th:nth-child(2),.wk td:nth-child(2){position:sticky;left:235px;min-width:90px;z-index:4;background:#f2f4f7;border-right:2px solid var(--navy)}
+.wk tr:first-child th:first-child,.wk td:first-child{position:sticky;left:0;min-width:235px;max-width:235px;z-index:4;background:#fff;border-right:1px solid var(--line)}
+.wk tr:first-child th:nth-child(2),.wk td:nth-child(2){position:sticky;left:235px;min-width:90px;z-index:4;background:#f2f4f7;border-right:2px solid var(--navy)}
 .wk tr:nth-child(1) th:first-child,.wk tr:nth-child(1) th:nth-child(2){z-index:6;background:var(--navy)}
 .wk tr.tot td:first-child,.wk tr.tot td:nth-child(2){background:#e3e7ee}
 #pw{max-height:560px}
 .src{font-size:11px;color:var(--mut);margin-top:6px}
 </style></head>
 <body>
-<header><div class="in"><div><h1>DEMAND &amp; SUPPLY DASHBOARD</h1><div class="sub">STOCK POSITION · SUPPLY POSITION · FULFILLMENT &amp; OPERATION · BYD SHIPMENT &amp; PRODUCTION PLAN</div></div><div class="upd" id="upd"></div></div></header>
+<header><div class="in"><div><h1>DEMAND &amp; SUPPLY DASHBOARD</h1><div class="sub">STOCK POSITION · SUPPLY POSITION · FULFILLMENT &amp; OPERATION · BYD SHIPMENT &amp; PRODUCTION PLAN</div></div><div class="upd" id="upd">Loading… (build 03Dec-v4)</div></div></header>
 <div id="pop" onclick="this.classList.remove('on')"></div>
 <div class="wrap">
 <div class="bar">STOCK POSITION</div><p class="hl" id="hl1"></p><div class="kpis" id="k1"></div>
@@ -101,7 +101,7 @@ function computeCalc(D,today){
 }
 let D;
 const ld=u=>fetch(u+'?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()});
-ld('./data.json').catch(()=>ld('./data/data.json')).then(d=>{D=d;try{main()}catch(e){console.error(e);document.getElementById('upd').textContent='Dashboard error: '+(e&&e.message||e)}}).catch(()=>{document.getElementById('upd').textContent='Could not load data.json'});
+ld('./data.json').catch(()=>ld('./data/data.json')).then(d=>{D=d;try{main()}catch(e){console.error(e);document.getElementById('upd').textContent='Build 03Dec-v4 · Dashboard error: '+(e&&e.message||e)+' · '+String(e&&e.stack||'').split('\n').slice(1,3).join(' | ').replace(/https?:[^ )]*\//g,'')}}).catch(()=>{document.getElementById('upd').textContent='Could not load data.json'});
 function main(){
 if(!D.d3||!D.d3.W||!D.d3.T){document.getElementById('upd').textContent='data.json is outdated: upload the newest data.json created by export.py';throw new Error('outdated data.json')}
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
