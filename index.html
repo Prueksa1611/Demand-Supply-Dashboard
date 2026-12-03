@@ -143,9 +143,11 @@ $('k1').innerHTML=kp([['REVER STOCK ON HAND',sum(G,'rev'),'as of '+full(T)],['DE
 $('k1b').innerHTML=`<div class="bc"><b style="color:${GRN}">${n(tot)}</b><h4>Total stock (Rever + dealer)</h4><p>${tot?Math.round(sum(G,'dl')/tot*100):0}% of sellable stock sits with dealers</p></div>
 <div class="bc"><b style="color:${NAVY}">${n(tot-bk)}</b><h4>Free stock after active booking</h4><p>Total stock ${n(tot)} less active booking ${n(bk)}</p></div>
 <div class="bc"><b style="color:${RED}">${n(cu)}</b><h4>Shortage at colour level</h4><p>${cs.length} model-colour lines short${cs.length?'; '+n(cs[0].s)+' units in '+cs[0].x.m+' '+cs[0].x.c:''}</p></div>`}
-['CBU','CKD'].forEach(o=>{const r=sr.filter(x=>x.o==o);$('h1'+o).textContent=o+' · shortage '+n(r.reduce((s,x)=>s+sg(x),0))+' units';$('d1'+o).textContent=r.length+' models, sorted by shortage';
- bar('s1'+o,90+r.length*52,{type:'bar',data:{labels:r.map(x=>x.m),datasets:[{label:'REVER stock',data:r.map(x=>x.rev),backgroundColor:NAVY},{label:'Dealer stock',data:r.map(x=>x.dl),backgroundColor:GREY},{label:'Active booking',data:r.map(x=>x.bk),backgroundColor:YEL},{label:'Shortage',data:r.map(sg),backgroundColor:RED}]},options:{indexAxis:'y',layout:{padding:{right:30}},plugins:{datalabels:dl({anchor:'end',align:'end'})}}})});
-
+['CBU','CKD'].forEach(o=>{const r=G.filter(x=>x.o==o&&x.H<0).sort((x,y)=>x.H-y.H),cs=R.filter(x=>x.o==o&&x.bk>x.F),cu=cs.reduce((a,x)=>a+x.bk-x.F,0),nt=o+' have '+n(cu)+' units shortage at color level ('+cs.length+' colour lines).';
+ $('h1'+o).textContent=r.length?o+' · shortage -'+n(r.reduce((a,x)=>a-x.H,0))+' units':o+' · no shortage in model';
+ if(!r.length){$('d1'+o).textContent='';$('s1'+o).parentElement.innerHTML='<p class="hl" style="line-height:1.8">'+o+': no shortage in model.<br>'+nt+'</p>';return}
+ $('d1'+o).textContent=r.length+' models, sorted by shortage · '+nt;
+ bar('s1'+o,110+r.length*62,{type:'bar',data:{labels:r.map(x=>x.m),datasets:[{label:'REVER STOCK + DEALER STOCK',data:r.map(x=>x.F),backgroundColor:NAVY},{label:'Active booking',data:r.map(x=>x.bk),backgroundColor:YEL},{label:'Shortage (Remaining stock)',data:r.map(x=>x.H),backgroundColor:RED}]},options:{indexAxis:'y',layout:{padding:{right:36,left:10}},scales:{y:{ticks:{autoSkip:false}}},plugins:{datalabels:dl({anchor:'end',align:'end',formatter:v=>n(v)})}}})});
 ['CKD','CBU'].forEach(o=>{const r=G.filter(x=>x.o==o&&x.bk>0).sort((a,b)=>b.bk-a.bk);$('h2'+o).textContent=o+' · stock '+n(r.reduce((a,x)=>a+x.F,0))+' vs booking '+n(r.reduce((a,x)=>a+x.bk,0));
  bar('s2'+o,110+r.length*42,{type:'bar',data:{labels:r.map(x=>x.m),datasets:[{label:'REVER + Dealers stock',data:r.map(x=>x.F),backgroundColor:NAVY},{label:'Active booking',data:r.map(x=>x.bk),backgroundColor:YEL}]},options:{indexAxis:'y',layout:{padding:{right:36}},scales:{y:{ticks:{autoSkip:false}}},plugins:{datalabels:dl({anchor:'end',align:'end'})}}})});
 
