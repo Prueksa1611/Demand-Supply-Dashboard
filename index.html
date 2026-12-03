@@ -103,6 +103,7 @@ let D;
 const ld=u=>fetch(u+'?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()});
 ld('./data.json').catch(()=>ld('./data/data.json')).then(d=>{D=d;try{main()}catch(e){console.error(e);document.getElementById('upd').textContent='Dashboard error: '+(e&&e.message||e)}}).catch(()=>{document.getElementById('upd').textContent='Could not load data.json'});
 function main(){
+if(!D.d3||!D.d3.W||!D.d3.T){document.getElementById('upd').textContent='data.json is outdated: upload the newest data.json created by export.py';throw new Error('outdated data.json')}
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const T=(window.__TODAY__||iso(new Date())),R=computeCalc(D,T);
 const $=id=>document.getElementById(id),n=v=>Math.round(v).toLocaleString('en-US'),sum=(a,k)=>a.reduce((s,x)=>s+x[k],0);
