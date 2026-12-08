@@ -90,14 +90,16 @@ function computeCalc(D,today){
  const raw=(k,a,b,yr)=>{let s=0;for(const r of D.ship){if(r[0]==k&&(!yr||r[2]==yr)&&r[3]&&r[3]>=a&&r[3]<=b)s+=r[4]}return s};
  // Summary shipment (ss rows: org,key,type,grid,qty,...)
  const ss=(k,t,a,b)=>{let s=0;for(const r of D.ss){if(r[1]==k&&r[2]==t&&(a==null||(r[3]&&r[3]>=a&&r[3]<=b)))s+=r[4]}return s};
+ const ssAll=(k,a,b)=>{let s=0;for(const r of D.ss){if(r[1]==k&&r[7]&&r[7]>a&&r[7]<=b)s+=r[4]}return s};  // any type, by ETA
  // VIN Lists received: Y2026 and ETA <= today (vin rows: key,per,year,eta,tax,n)
  const rec=k=>{let s=0;for(const r of D.vin){if(r[0]==k&&r[2]=='Y2026'&&r[3]&&r[3]<=today)s+=r[5]}return s};
- const late=today>=add(eQ,-5);
+ const late=today>=add(eQ,-5),cut=today;  // cut-off for CBU incoming; the workbook keeps a fixed date in Calculated BN1
  return D.calc.map(([o,m,c,rev,dl,bk,cf,po])=>{
   const k=(m+'|'+c).toLowerCase(),F=rev+dl,N=rec(k),O=po-N,P=raw(k,d3.P,today,'Y2026');
   let Q=0,R=0,S=0,T=0,U=0,V=0,W=0,X=0,Y=0;
   if(o=='CBU'){
-   Q=Math.max(raw(k,today,eQ),ss(k,'CBU-Shipment plan',today,eQ));
+   Q=ssAll(k,cut,d3.G1);  // Calculated Z:AU grid: any plan dated after the cut-off and inside the grid
+   V=ss(k,'Additional order',null,null);  // CBU column V = additional order
    R=ss(k,'CBU-Shipment plan',d3.R,eR);
   }else{
    S=ss(k,'BYD Stock');T=ss(k,'Production Plan',d3.T,eT);W=ss(k,'Production Plan',d3.W,eW);
@@ -256,7 +258,7 @@ let h='<table class="wk"><tr><th rowspan="2" class="l">Model</th><th rowspan="2"
 h+=pmods.map(m=>`<tr><td class="l">${m}</td><td>${n(stk[m]||0)}</td>`+pmk.map(k=>weeks(k).map(w=>`<td>${n(wv(m,w))}</td>`).join('')+`<td class="mt">${n(tot(m,d=>d.startsWith(k)))}</td>`).join('')+`<td class="gt">${n(tot(m,()=>true))}</td></tr>`).join('');
 h+='<tr class="tot"><td class="l">TOTAL</td><td>'+n(pmods.reduce((a,m)=>a+(stk[m]||0),0))+'</td>'+pmk.map(k=>weeks(k).map(w=>`<td>${n(pmods.reduce((a,m)=>a+wv(m,w),0))}</td>`).join('')+`<td>${n(pmods.reduce((a,m)=>a+tot(m,d=>d.startsWith(k)),0))}</td>`).join('')+`<td>${n(pmods.reduce((a,m)=>a+tot(m,()=>true),0))}</td></tr></table>`;
 $('pw').innerHTML=h;
-const bm=G.filter(x=>x.REM>0).sort((a,b)=>b.REM-a.REM);
+const bm=G.filter(x=>x.o=='CKD'&&x.REM>0).sort((a,b)=>b.REM-a.REM);
 $('d5').textContent=bm.length+' CKD models with BYD stock remaining after covering pending receiving';
 bar('s5',70+bm.length*40,{type:'bar',data:{labels:bm.map(x=>x.m),datasets:[{label:'Pending to place PO',data:bm.map(x=>x.K),backgroundColor:YEL},{label:'Remaining BYD Stock 2026',data:bm.map(x=>x.REM),backgroundColor:GRN}]},options:{indexAxis:'y',layout:{padding:{right:36}},plugins:{datalabels:dl({anchor:'end',align:'end'})}}});
 globalThis.DS={R,ev,T};
