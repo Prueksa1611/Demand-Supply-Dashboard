@@ -85,10 +85,11 @@ select,button{font-family:inherit;font-size:15px;border:1px solid var(--line);bo
 #tab1 .fit{display:flex;gap:6px;margin:6px 0}
 #tab1 .fit button{border:1px solid var(--lg);background:#fff;padding:3px 10px;border-radius:12px;cursor:pointer;font:inherit;font-size:12px}
 #tab1 .leg{display:block!important;text-align:left!important;margin:2px 0 6px}#tab1 .leg span{display:inline-block!important;width:10px;height:10px;margin:0 4px 0 10px}
+#upd{visibility:hidden}
 </style></head>
 <body>
 <header><div class="in"><div><h1>DEMAND &amp; SUPPLY DASHBOARD</h1><div class="sub">STOCK POSITION · SUPPLY POSITION · FULFILLMENT &amp; OPERATION · BYD SHIPMENT &amp; PRODUCTION PLAN</div></div><div class="upd" id="upd">Loading… (build 03Dec-v4)</div></div></header>
-<div class="tabs"><div class="in"><button id="b1" class="on" onclick="showTab(1)">D&amp;S Summary</button><button id="b2" onclick="showTab(2)">D&amp;S Planning</button></div></div>
+<div class="tabs"><div class="in"><button id="tabBtn1" class="on" onclick="showTab(1)">D&amp;S Summary</button><button id="tabBtn2" onclick="showTab(2)">D&amp;S Planning</button></div></div>
 <div id="tab1"><div class="wrap"><div class="row" style="margin-top:18px"><span class="upd2" id="s_upd"></span></div><div id="app"></div></div></div>
 <div id="tab2" style="display:none"><div class="wrap">
 <div class="bar">STOCK POSITION</div><p class="hl" id="hl1"></p><div class="kpis" id="k1"></div><div class="kpis big3" id="k1b"></div>
@@ -129,7 +130,7 @@ select,button{font-family:inherit;font-size:15px;border:1px solid var(--line);bo
 </div>
 </div>
 <script>
-function showTab(t){document.getElementById("tab1").style.display=t==1?"":"none";document.getElementById("tab2").style.display=t==2?"":"none";b1.className=t==1?"on":"";b2.className=t==2?"on":"";window.dispatchEvent(new Event("resize"));if(t==1&&window.__sumResize)window.__sumResize();window.scrollTo(0,0)}
+function showTab(t){document.getElementById("tab1").style.display=t==1?"":"none";document.getElementById("tab2").style.display=t==2?"":"none";document.getElementById("tabBtn1").className=t==1?"on":"";document.getElementById("tabBtn2").className=t==2?"on":"";window.dispatchEvent(new Event("resize"));if(t==1&&window.__sumResize)window.__sumResize();{const u=document.getElementById("upd");if(u)u.style.visibility=t==1?"hidden":"visible"}window.scrollTo(0,0)}
 </script>
 <script>
 
