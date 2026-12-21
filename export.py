@@ -1,33 +1,36 @@
 """Usage: python export.py "Demand and Supply Planning.xlsm" data.json
-Writes summarised data only (no VIN numbers). Needs: pip install pandas openpyxl"""
+Writes summarised data only (no VIN numbers). Needs: pip install pandas openpyxl
+Layout of the 21 Dec 2026 workbook (sheets: Confirmed Shipment, Vin List, Summary shipment ...). Columns are read by header name."""
 import sys, json, pandas as pd
 
 src, out = sys.argv[1], sys.argv[2]
 x = pd.ExcelFile(src)
-def ser(v):  # Excel stores some dates as serial numbers (e.g. 46356 = 7 Dec 2026)
+def ser(v):  # Excel stores some dates as serial numbers
     return pd.Timestamp('1899-12-30') + pd.Timedelta(days=float(v)) if isinstance(v, (int, float)) and not pd.isna(v) else v
 iso = lambda d: None if pd.isna(ser(d)) else pd.Timestamp(ser(d)).strftime('%Y-%m-%d')
 key = lambda m, c: f"{str(m).strip()}|{'' if pd.isna(c) else str(c).strip()}".lower()
 dt = lambda s: pd.to_datetime(s.map(ser), errors='coerce')
 
-# Calculated: counts that do not depend on today (cols A,B,C,D,E,G,I,J); row 3 holds source dates
+# Calculated: counts that do not depend on today (D rev, E dealer, G booking, I confirmed order, J placed PO); row 3 holds source dates
 top = x.parse('Calculated', header=None, nrows=3)
 cal = x.parse('Calculated', header=None, skiprows=3).iloc[:, [0, 1, 2, 3, 4, 6, 8, 9]]
 cal = cal[cal[0].isin(['CBU', 'CKD']) & ~cal[2].isin(['SUB-TTL', 'TOTAL', 'Grand Total'])]
 calc = [[r[0], r[1], r[2]] + [int(v) for v in r[3:]] for r in cal.itertuples(index=False)]
 
-# Confirmed Shipment Raw -> daily series (actual received)
-sh = x.parse('Confirmed Shipment Raw', usecols='A:L')
-sh.columns = ['org', 'sc', 'crm', 'per', 'tq', 'inv', 'model', 'etd', 'eta', 'color', 'qty', 'year']
+# Confirmed Shipment -> daily series (key = Model | Color Mapped, same as the Calculated formulas)
+sh = x.parse('Confirmed Shipment')
+sh = sh.rename(columns={'Ordering Period': 'per', 'Column2': 'year', 'Model': 'model', 'Color Mapped': 'color', 'ETA': 'eta', 'Qty.': 'qty'})
 sh['eta'] = dt(sh['eta'])
 g = sh.dropna(subset=['eta']).groupby(['model', 'color', 'per', 'year', 'eta'], dropna=False)['qty'].sum().reset_index()
 ship = [[key(r.model, r.color), r.per, r.year, iso(r.eta), int(r.qty)] for r in g.itertuples()]
 
-# VIN Lists -> counts by ETA / tax date, plus pending tax by model (Tax Payment Date = Pending)
-v = x.parse('VIN Lists', usecols='A:L')
-v.columns = ['org', 'sc', 'per', 'inv', 'vin', 'model', 'color', 'eta', 'tax', 'gr', 'crm', 'year']
-bk0 = x.parse('RawData Booking'); cut = dt(bk0['Booking date']).max() - pd.Timedelta(days=14)
-y = v[v['year'].astype(str).eq('Y2026')].copy(); y['td'] = dt(y['tax'])
+# Vin List -> counts by ETA / tax date; pending tax by model (Tax Payment Date = Pending)
+v = x.parse('Vin List').rename(columns={'Model Mapped': 'model', 'Color Mapped': 'color', 'Ordering Period': 'per', 'ETA': 'eta', 'Tax Payment Date': 'tax'})
+v['year'] = v['per'].astype(str).str[:5]
+bk0 = x.parse('RawData Booking')
+bdate = pd.Timestamp(ser(top.iloc[2, 6]))                      # Calculated G3 = booking date
+cut = bdate - pd.Timedelta(days=14)
+y = v[v['year'].eq('Y2026')].copy(); y['td'] = dt(y['tax'])
 y = y[y['tax'].astype(str).eq('Pending') | (y['td'] >= cut)]
 y['t'] = ['Pending' if str(a) == 'Pending' else iso(b) for a, b in zip(y['tax'], y['td'])]
 y['color'] = y['color'].fillna('').astype(str).str.strip()
@@ -37,30 +40,35 @@ v['k'] = [key(m, c) for m, c in zip(v.model, v.color)]
 g = v.groupby(['k', 'per', 'year', 'eta', 'tax'], dropna=False).size().reset_index(name='n')
 vin = [[r.k, r.per, r.year, iso(r.eta), iso(r.tax), int(r.n)] for r in g.itertuples()]
 
-# Summary shipment: CBU shipment plan (ETA), CKD production plan (production date), BYD stock
+# Summary shipment: org, model, color, type, production date, ETA, Qty., Total PO, grid date
 s = x.parse('Summary shipment', usecols='A:I')
-s.columns = ['org', 'model', 'color', 'type', 'etd', 'prod', 'eta', 'qty', 'grid']
-s = s[s['model'].notna() & s['qty'].notna()]  # skip empty rows at the bottom of the sheet
-ss = [[r.org, key(r.model, r.color), r.type, iso(r.grid), int(r.qty), r.model, r.color, iso(r.eta)] for r in s.itertuples()]
+s.columns = ['org', 'model', 'color', 'type', 'prod', 'eta', 'qty', 'tpo', 'grid']
+s = s[s['model'].notna() & s['qty'].notna()]
+s['tpo'] = pd.to_numeric(s['tpo'], errors='coerce').fillna(0)
+s['grid'] = dt(s['grid']); s['eta'] = dt(s['eta'])
+ss = [[r.org, key(r.model, r.color), r.type, iso(r.grid), int(r.qty), r.model, r.color, iso(r.eta), int(r.tpo)] for r in s.itertuples()]
 
 # Sales Contract -> Open LC rows (model, color, qty, CRM PO, period, status, Open LC70%/DLC100% date)
 sc = x.parse('Sales Contract')
-sc = sc[sc.iloc[:, 6].notna()]
-lc = [[r[0], r[1], int(r[2]), r[3], r[4], r[5] if isinstance(r[5], str) else '', iso(r[6])]
-      for r in sc.iloc[:, [6, 7, 8, 1, 5, 4, 3]].itertuples(index=False)]
+sc = sc[sc['Open LC70%/DLC 100%'].notna()]
+lc = [[r['Model'], r['Attribute'], int(r['Qty.']), r['CRM PO no.'], r['Ordering Period'], r['Status (Remark)'] if isinstance(r['Status (Remark)'], str) else '', iso(r['Open LC70%/DLC 100%'])]
+      for _, r in sc.iterrows()]
 
-# Source dates
-dlr = x.parse('DLRs Stock'); bk = bk0
-meta = {'dealer': iso(dt(dlr['ALLOCATION DATE']).max()), 'booking': iso(dt(bk['Booking date']).max()), 'byd': iso(dt(s[s['type'].eq('BYD Stock')]['eta']).max())}  # date of the BYD stock rows
-bkraw = {'total': int(len(bk)), 'coded': int(bk['Model'].notna().sum()), 'nomodel': int(bk['Model'].isna().sum())}  # raw booking rows
-hd = {k: iso(top.iloc[2, c]) for k, c in dict(p3=15, q3=16, r3=17, s3=18, t3=19, u3=20, x3=23).items()}  # header dates in row 3 of Calculated
-d3 = {k: iso(top.iloc[2, i]) for k, i in dict(P=15, Q=16, R=17, T=19, W=22, X=23, Y=24).items()}  # row-3 date cells of Calculated
-data = {'meta': meta, 'd3': d3, 'hd': hd, 'bkraw': bkraw, 'q3': iso(top.iloc[2, 16]), 'r3': iso(top.iloc[2, 17]), 'maxEta': iso(sh['eta'].max()),
+# Source dates (Calculated row 3)
+d3r = lambda i: iso(top.iloc[2, i])
+meta = {'dealer': d3r(4), 'booking': d3r(6), 'byd': iso(s[s['type'].eq('BYD Stock')]['eta'].max())}
+bkraw = {'total': int(len(bk0)), 'coded': int(bk0['Model Mapped'].notna().sum()), 'nomodel': int(bk0['Model Mapped'].isna().sum())}
+hd = {k: d3r(c) for k, c in dict(p3=15, q3=16, r3=17, s3=18, t3=19, u3=20, x3=23).items()}
+d3 = {k: d3r(i) for k, i in dict(P=15, Q=16, R=17, T=20, W=23, X=24, Y=25).items()}  # P received-from, Q/R month of confirmed/plan, T=Dec production, W/X/Y=Jan/Feb/Mar production
+grid = [c for c in top.iloc[2, 26:60].tolist() if not pd.isna(c) and hasattr(c, 'year')]
+d3['G0'], d3['G1'] = iso(grid[0]), iso(grid[-1])
+d3['BN'] = iso(s['grid'].max())
+data = {'meta': meta, 'd3': d3, 'hd': hd, 'bkraw': bkraw, 'q3': d3['Q'], 'r3': d3['R'], 'maxEta': iso(sh['eta'].max()),
         'calc': calc, 'ship': ship, 'vin': vin, 'ss': ss, 'lc': lc, 'taxd': taxd}
-def clean(o):  # NaN is not valid JSON (browsers reject it) -> null
+def clean(o):
     if isinstance(o, float) and o != o: return None
     if isinstance(o, list): return [clean(i) for i in o]
     if isinstance(o, dict): return {k: clean(i) for k, i in o.items()}
     return o
 json.dump(clean(data), open(out, 'w'), separators=(',', ':'), default=str, allow_nan=False)
-print(meta, {k: len(v) for k, v in data.items() if isinstance(v, list)})
+print(meta, d3, {k: len(v) for k, v in data.items() if isinstance(v, list)})
